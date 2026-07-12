@@ -36,17 +36,17 @@
         <div class="order-3 md:order-3 md:col-start-2 md:row-start-2 w-full max-w-sm mx-auto flex flex-col gap-4 pt-4 md:pt-6 mb-12 md:mb-0 md:justify-start">
             @auth
                 <!-- Shows if user is already logged in -->
-                <a href="{{ url('/dashboard') }}" class="w-full block bg-[#3063E6] text-white text-center py-3.5 md:py-4 rounded-full font-semibold text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                <a href="{{ url('/dashboard') }}" class="w-full block bg-[#3063E6] text-white text-center py-3.5 md:py-4 rounded-full font-normal text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                     Go to Dashboard
                 </a>
             @else
                 <!-- Login Button -->
-                <a href="{{ route('login') }}" class="w-full block bg-[#3063E6] text-white text-center py-3.5 md:py-4 rounded-full font-semibold text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                <a href="{{ route('login') }}" class="w-full block bg-[#3063E6] text-white text-center py-3.5 md:py-4 rounded-full font-normal text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                     Login
                 </a>
                 
                 <!-- Register Button -->
-                <a href="{{ route('register') }}" class="w-full block bg-transparent border-2 border-[#3063E6] text-[#3063E6] text-center py-3.5 md:py-4 rounded-full font-semibold text-lg hover:bg-blue-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                <a href="{{ route('register') }}" class="w-full block bg-transparent border-2 border-[#3063E6] text-[#3063E6] text-center py-3.5 md:py-4 rounded-full font-normal text-lg hover:bg-blue-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                     Register
                 </a>
             @endauth

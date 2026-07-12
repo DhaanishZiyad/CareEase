@@ -17,6 +17,7 @@ class RegisteredUserController extends Controller
 {
     /**
      * Display the registration view.
+     * Registration from the Welcome page always creates a Support Person account.
      */
     public function create(): View
     {
@@ -25,6 +26,7 @@ class RegisteredUserController extends Controller
 
     /**
      * Handle an incoming registration request.
+     * Always creates a Support Person account.
      *
      * @throws ValidationException
      */
@@ -40,12 +42,13 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => 'support',
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('support.select-user', absolute: false));
     }
 }

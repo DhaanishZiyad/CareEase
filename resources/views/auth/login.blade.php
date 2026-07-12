@@ -66,13 +66,13 @@
             <!-- Buttons -->
             <div class="flex flex-col gap-4 mt-8">
                 <!-- Login Button -->
-                <button type="submit" class="w-full block bg-[#3063E6] text-white text-center py-4 rounded-full font-semibold text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                <button type="submit" class="w-full block bg-[#3063E6] text-white text-center py-4 rounded-full font-normal text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                     Login
                 </button>
                 
                 <!-- Forgot Password Button -->
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="w-full block bg-transparent border-2 border-[#3063E6] text-[#3063E6] text-center py-4 rounded-full font-semibold text-lg hover:bg-blue-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                    <a href="{{ route('password.request') }}" class="w-full block bg-transparent border-2 border-[#3063E6] text-[#3063E6] text-center py-4 rounded-full font-normal text-lg hover:bg-blue-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                         Forgot Password?
                     </a>
                 @endif

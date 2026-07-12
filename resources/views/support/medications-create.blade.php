@@ -5,18 +5,11 @@
     @endphp
 
     <!-- Header -->
-    <div class="pt-12 pb-6 w-full flex items-center justify-center relative px-6 md:px-10 lg:px-16">
-        <a href="{{ route('medications') }}" class="absolute left-6 md:left-10 lg:left-16 text-slate-900 hover:text-[#3063E6] transition-colors p-2 -ml-2 rounded-full hover:bg-slate-100">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-        </a>
-        <h1 class="text-slate-900 text-xl md:text-2xl font-bold">{{ $title }}</h1>
-    </div>
+    <x-page-header :title="$title" :backUrl="route('support.medications')" />
 
     <!-- Main Form Content -->
     <div class="pb-32 md:pb-12 w-full max-w-4xl mx-auto">
-        <form action="{{ route('medications') }}" method="GET" class="w-full">
+        <form action="{{ route('support.medications') }}" method="GET" class="w-full">
             
             <div class="md:grid md:grid-cols-2 md:gap-x-10 px-6 md:px-10 lg:px-16 relative">
                 
@@ -74,7 +67,7 @@
                                 </div>
                             </div>
                             
-                            <button type="button" class="w-full h-12 mt-1 bg-[#3063E6] text-white rounded-full flex items-center justify-center gap-2 font-medium hover:bg-blue-700 transition shadow-sm outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3063E6]">
+                            <button type="button" class="w-full h-12 mt-1 bg-[#3063E6] text-white rounded-full flex items-center justify-center gap-2 font-normal hover:bg-blue-700 transition shadow-sm outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3063E6]">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-5 h-5">
                                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                                 </svg>
@@ -136,13 +129,13 @@
                             <label class="text-slate-800 font-medium">Days</label>
                         </div>
                         <div class="flex flex-wrap gap-2 md:gap-3 justify-start max-w-[280px] md:max-w-none mx-auto md:mx-0">
-                            <button type="button" class="w-16 h-12 rounded-xl bg-[#3063E6] text-white font-medium shadow-sm hover:bg-blue-700 transition">Sun</button>
-                            <button type="button" class="w-16 h-12 rounded-xl bg-[#3063E6] text-white font-medium shadow-sm hover:bg-blue-700 transition">Mon</button>
-                            <button type="button" class="w-16 h-12 rounded-xl bg-[#3063E6] text-white font-medium shadow-sm hover:bg-blue-700 transition">Tue</button>
-                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-medium shadow-sm hover:bg-blue-50 transition">Wed</button>
-                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-medium shadow-sm hover:bg-blue-50 transition">Thur</button>
-                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-medium shadow-sm hover:bg-blue-50 transition">Fri</button>
-                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-medium shadow-sm hover:bg-blue-50 transition">Sat</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-[#3063E6] text-white font-normal shadow-sm hover:bg-blue-700 transition">Sun</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-[#3063E6] text-white font-normal shadow-sm hover:bg-blue-700 transition">Mon</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-[#3063E6] text-white font-normal shadow-sm hover:bg-blue-700 transition">Tue</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-normal shadow-sm hover:bg-blue-50 transition">Wed</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-normal shadow-sm hover:bg-blue-50 transition">Thur</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-normal shadow-sm hover:bg-blue-50 transition">Fri</button>
+                            <button type="button" class="w-16 h-12 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-normal shadow-sm hover:bg-blue-50 transition">Sat</button>
                         </div>
                     </div>
 
@@ -151,49 +144,13 @@
 
             <!-- Action Buttons -->
             <div class="flex justify-center md:justify-center gap-4 mt-8 mb-10 px-6 order-6 md:col-span-2">
-                <button type="button" onclick="window.location.href='{{ route('medications') }}'" class="w-[140px] h-12 md:h-14 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-semibold text-lg shadow-sm hover:bg-slate-50 transition outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3063E6]">Clear</button>
-                <button type="submit" class="w-[140px] h-12 md:h-14 rounded-xl bg-[#3063E6] text-white font-semibold text-lg shadow-sm hover:bg-blue-700 transition outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3063E6]">Save</button>
+                <button type="button" onclick="window.location.href='{{ route('support.medications') }}'" class="w-[140px] h-12 md:h-14 rounded-xl bg-white border border-[#3063E6] text-[#3063E6] font-normal text-lg shadow-sm hover:bg-slate-50 transition outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3063E6]">Clear</button>
+                <button type="submit" class="w-[140px] h-12 md:h-14 rounded-xl bg-[#3063E6] text-white font-normal text-lg shadow-sm hover:bg-blue-700 transition outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3063E6]">Save</button>
             </div>
 
         </form>
     </div>
 
-    <!-- Mobile Bottom Navigation (Hidden on sm and above) -->
-    <div class="sm:hidden fixed bottom-0 left-0 w-full bg-[#3063E6] flex justify-around items-center pt-4 pb-6 px-2 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.2)] z-50 border-t border-[#3063E6]">
-        <!-- Home -->
-        <a href="{{ route('dashboard') }}" class="flex flex-col items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition w-16">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6 text-white mb-1">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-            </svg>
-            <span class="text-white text-[10px] font-medium">Home</span>
-        </a>
-
-        <!-- Meds (Active) -->
-        <a href="{{ route('medications') }}" class="flex flex-col items-center justify-center bg-white rounded-xl px-4 py-2 cursor-pointer shadow-sm w-16">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-[#3063E6] mb-1">
-              <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
-              <path d="m8.5 8.5 7 7"/>
-            </svg>
-            <span class="text-[#3063E6] text-[10px] font-bold">Meds</span>
-        </a>
-
-        <!-- Appts -->
-        <a href="{{ route('appointments') }}" class="flex flex-col items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition w-16">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6 text-white mb-1">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-            </svg>
-            <span class="text-white text-[10px] font-medium">Appts</span>
-        </a>
-
-        <!-- More -->
-        <form method="POST" action="{{ route('logout') }}" class="inline m-0 p-0 w-16">
-            @csrf
-            <button type="submit" class="flex flex-col items-center justify-center w-full cursor-pointer opacity-80 hover:opacity-100 transition focus:outline-none">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6 text-white mb-1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM18.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-                </svg>
-                <span class="text-white text-[10px] font-medium">More</span>
-            </button>
-        </form>
-    </div>
+    <!-- Mobile Bottom Navigation -->
+    <x-bottom-nav role="support" active="meds" />
 </x-app-layout>
