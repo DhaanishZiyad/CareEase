@@ -35,7 +35,11 @@
                                                 
                         <!-- Details Bubbles (Multiple Medications) -->
                         <div class="flex flex-col items-center gap-3 w-full">
-                            @foreach($nextActivity['meds'] as $medItem)
+                            @php
+                                $displayMeds = collect($nextActivity['meds'])->take(4);
+                                $remainingCount = count($nextActivity['meds']) - 4;
+                            @endphp
+                            @foreach($displayMeds as $medItem)
                                 <div class="bg-blue-50/70 border border-blue-100 px-6 py-4 rounded-3xl w-full max-w-sm flex items-center justify-between shadow-sm">
                                     <div class="flex items-center gap-3">
                                         <div class="w-3 h-3 rounded-full bg-[#3063E6]"></div>
@@ -46,12 +50,18 @@
                                     </span>
                                 </div>
                             @endforeach
+
+                            @if($remainingCount > 0)
+                                <div class="w-full max-w-sm flex justify-center py-2">
+                                    <span class="text-slate-400 font-bold text-sm bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100 shadow-sm">+ {{ $remainingCount }} more</span>
+                                </div>
+                            @endif
                         </div>
                         
                         <!-- Action Button -->
-                        <div class="mt-4 w-full max-w-sm">
+                        <div class="mt-4 w-full max-w-sm sticky bottom-24 z-20 pb-4">
                             <a href="{{ route('user.medications.timeslot', ['time' => $nextActivity['time']]) }}" 
-                               class="w-full py-5 rounded-2xl font-bold text-xl transition shadow-lg shadow-blue-200 flex items-center justify-center bg-[#3063E6] hover:bg-blue-700 text-white">
+                               class="w-full py-5 rounded-2xl font-bold text-xl transition shadow-xl shadow-blue-300/50 flex items-center justify-center bg-[#3063E6] hover:bg-blue-700 text-white">
                                 View Details
                             </a>
                         </div>
@@ -59,11 +69,16 @@
                 @elseif($nextActivity['type'] === 'appointment')
                     <div class="flex flex-col items-center gap-10 w-full animate-fade-in-up">
                         
-                        <!-- Appointment Info -->
+                        <!-- Appointment Header Info -->
                         <div class="flex flex-col items-center gap-3">
                             <h2 class="text-slate-900 font-extrabold text-5xl sm:text-6xl tracking-tight text-center leading-tight">
                                 {{ $nextActivity['appointment']->provider->name ?? 'Doctor Appointment' }}
                             </h2>
+                            <!-- Specialty Subheading -->
+                            <p class="text-slate-500 font-bold text-2xl tracking-wide">
+                                {{ $nextActivity['appointment']->provider->specialty ?? 'General Check-up' }}
+                            </p>
+                            
                             <div class="flex items-center justify-center gap-2 text-slate-500 font-bold text-lg mt-2">
                                 <span>
                                     @if($nextActivity['carbon']->isToday())
@@ -76,25 +91,57 @@
                                     {{ \Carbon\Carbon::parse($nextActivity['appointment']->time)->format('g:i A') }}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-center gap-2 font-bold text-xl">
+                            
+                            <!-- Relative Time / Status -->
+                            <div class="flex items-center justify-center gap-2 font-bold text-xl mt-1">
                                 @if($nextActivity['carbon']->isFuture())
-                                    <span class="text-[#3063E6]">In {{ $nextActivity['carbon']->diffForHumans(null, true) }}</span>
+                                    <span class="text-[#3063E6] bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100 shadow-sm">
+                                        In {{ $nextActivity['carbon']->diffForHumans(null, true) }}
+                                    </span>
                                 @else
-                                    <span class="text-amber-500">Overdue</span>
+                                    <span class="text-rose-600 bg-rose-50 px-4 py-1.5 rounded-full border border-rose-100 shadow-sm">
+                                        Missed Appointment
+                                    </span>
                                 @endif
                             </div>
                         </div>
                                                 
-                        <!-- Appointment Details -->
-                        <div class="bg-blue-50/70 border border-blue-100 px-6 py-4 rounded-3xl w-full max-w-sm flex flex-col items-center justify-center gap-1 shadow-sm">
-                            <span class="text-blue-500 font-bold text-xs uppercase tracking-widest">Reason</span>
-                            <span class="text-slate-800 font-bold text-2xl text-center">{{ $nextActivity['appointment']->reason }}</span>
+                        <!-- Context Bubble (Location & Reason) -->
+                        <div class="bg-blue-50/70 border border-blue-100 p-6 rounded-3xl w-full max-w-sm flex flex-col gap-4 shadow-sm text-left">
+                            
+                            <!-- Location -->
+                            <div class="flex items-start gap-3">
+                                <div class="mt-0.5 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm text-blue-500 shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Where</span>
+                                    <span class="text-slate-800 font-bold text-lg leading-tight">{{ $nextActivity['appointment']->provider->location ?? 'Clinic' }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Reason / Notes -->
+                            <div class="flex items-start gap-3">
+                                <div class="mt-0.5 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm text-blue-500 shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Why</span>
+                                    <span class="text-slate-700 font-medium text-base leading-tight">{{ $nextActivity['appointment']->notes ?? 'Scheduled Visit' }}</span>
+                                </div>
+                            </div>
+
                         </div>
                         
                         <!-- Action Button -->
-                        <div class="mt-4 w-full max-w-sm">
+                        <div class="mt-4 w-full max-w-sm sticky bottom-24 z-20 pb-4">
                             <a href="{{ route('user.appointments.show', $nextActivity['appointment']->id) }}" 
-                               class="w-full py-5 rounded-2xl font-bold text-xl transition shadow-lg shadow-blue-200 flex items-center justify-center bg-[#3063E6] hover:bg-blue-700 text-white">
+                               class="w-full py-5 rounded-2xl font-bold text-xl transition shadow-xl shadow-blue-300/50 flex items-center justify-center bg-[#3063E6] hover:bg-blue-700 text-white">
                                 View Details
                             </a>
                         </div>

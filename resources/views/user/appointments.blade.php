@@ -28,7 +28,19 @@
             @endforelse
         </div>
 
-        <div class="mb-6">
+        @if($recent->count() > 0)
+            <div class="mb-6 mt-8">
+                <h2 class="text-slate-900 text-2xl font-extrabold">Recent (Today)</h2>
+            </div>
+
+            <div class="flex flex-col gap-4 mb-12">
+                @foreach($recent as $appointment)
+                    <x-appointment-card :appointment="$appointment" role="user" color="gray" />
+                @endforeach
+            </div>
+        @endif
+
+        <div class="mb-6 mt-8">
             <h2 class="text-slate-900 text-2xl font-extrabold">Past Visits</h2>
         </div>
 

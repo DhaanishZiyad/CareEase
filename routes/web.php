@@ -84,42 +84,26 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
             ]);
         }
 
-        // If EVERYTHING is taken today, roll over to tomorrow's first dose slot
-        if ($timeline->isEmpty() && count($todayMeds) > 0) {
-            $firstTime = $todayMeds[0]['time'];
-            $tomorrowMedsAtTime = collect($todayMeds)->filter(function($m) use ($firstTime) {
-                return $m['time'] === $firstTime;
-            });
+        // Future med rollover logic removed as per user preference (Home page is only for today).
 
-            $tomorrowDate = today()->addDay();
-            $slotCarbon = \Carbon\Carbon::parse($tomorrowDate->format('Y-m-d') . ' ' . $firstTime);
-            
-            $timeline->push([
-                'type' => 'timeSlot',
-                'time' => $firstTime,
-                'meds' => $tomorrowMedsAtTime,
-                'carbon' => $slotCarbon,
-                'sort_time' => $slotCarbon->timestamp,
-                'isTomorrow' => true
-            ]);
-        }
-
-        // 2. Gather upcoming appointments
-        $upcomingAppointments = $user->appointments()
-            ->where('status', 'upcoming')
+        // 2. Gather active appointments
+        $allAppointments = $user->appointments()
+            ->where('status', '!=', 'cancelled')
             ->with('provider')
-            ->orderBy('date')
-            ->orderBy('time')
             ->get();
             
-        foreach ($upcomingAppointments as $appt) {
+        foreach ($allAppointments as $appt) {
             $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
-            $timeline->push([
-                'type' => 'appointment',
-                'appointment' => $appt,
-                'carbon' => $apptCarbon,
-                'sort_time' => $apptCarbon->timestamp,
-            ]);
+            
+            // Only add to Dashboard timeline if the appointment is in the future AND happening today
+            if (!$apptCarbon->isPast() && $apptCarbon->isToday()) {
+                $timeline->push([
+                    'type' => 'appointment',
+                    'appointment' => $appt,
+                    'carbon' => $apptCarbon,
+                    'sort_time' => $apptCarbon->timestamp,
+                ]);
+            }
         }
 
         // 3. Sort the timeline chronologically
@@ -227,19 +211,33 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
 
     // Appointments List
     Route::get('/appointments', function () {
-        $upcoming = auth()->user()->appointments()
-            ->where('status', 'upcoming')
+        $allAppointments = auth()->user()->appointments()
+            ->where('status', '!=', 'cancelled')
             ->with('provider')
-            ->orderBy('date')
             ->get();
 
-        $past = auth()->user()->appointments()
-            ->where('status', '!=', 'upcoming')
-            ->with('provider')
-            ->orderBy('date', 'desc')
-            ->get();
+        $upcoming = $allAppointments->filter(function($appt) {
+            $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
+            return !$apptCarbon->isPast();
+        })->sortBy(function($appt) {
+            return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
+        });
 
-        return view('user.appointments', compact('upcoming', 'past'));
+        $recent = $allAppointments->filter(function($appt) {
+            $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
+            return $apptCarbon->isPast() && $apptCarbon->isToday();
+        })->sortByDesc(function($appt) {
+            return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
+        });
+
+        $past = $allAppointments->filter(function($appt) {
+            $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
+            return $apptCarbon->isPast() && !$apptCarbon->isToday();
+        })->sortByDesc(function($appt) {
+            return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
+        });
+
+        return view('user.appointments', compact('upcoming', 'recent', 'past'));
     })->name('appointments');
 
     // Book Appointment – show booking form

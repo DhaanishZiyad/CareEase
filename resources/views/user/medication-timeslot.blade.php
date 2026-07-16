@@ -1,4 +1,4 @@
-<x-app-layout>
+~<x-app-layout>
     <x-blue-header title="{{ $time }}" subtitle="{{ now()->format('l, F j, Y') }}" role="user" active="home" />
 
     <div class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full pt-8">

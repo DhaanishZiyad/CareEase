@@ -73,16 +73,7 @@
             </div>
             @endif
 
-            {{-- Status badge --}}
-            <div class="mt-1">
-                @if($appointment->status === 'upcoming')
-                    <span class="inline-block bg-blue-100 text-[#3063E6] text-sm font-bold px-3 py-1 rounded-full">Upcoming</span>
-                @elseif($appointment->status === 'completed')
-                    <span class="inline-block bg-green-100 text-[#1FA84A] text-sm font-bold px-3 py-1 rounded-full">Completed</span>
-                @else
-                    <span class="inline-block bg-red-100 text-[#DE0A0A] text-sm font-bold px-3 py-1 rounded-full">Cancelled</span>
-                @endif
-            </div>
+            {{-- Removed explicit status badge as the list grouping (Upcoming/Recent/Past) handles state inherently --}}
         </div>
     </div>
 </div>
