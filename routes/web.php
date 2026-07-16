@@ -209,6 +209,39 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         return back()->with('success', 'Medication marked as taken!');
     })->name('medications.take');
 
+    // Skip a medication
+    Route::post('/medications/{medication}/skip', function (\App\Models\Medication $medication) {
+        $userId = auth()->id();
+        if ($medication->user_id !== $userId) abort(403);
+
+        $scheduledTime = request()->input('scheduled_time');
+        $today = today()->format('Y-m-d');
+
+        // Check if log already exists
+        $alreadyLogged = \App\Models\MedicationLog::where('medication_id', $medication->id)
+            ->where('user_id', $userId)
+            ->whereDate('scheduled_date', today())
+            ->where('scheduled_time', $scheduledTime)
+            ->exists();
+
+        if (!$alreadyLogged) {
+            \App\Models\MedicationLog::create([
+                'medication_id' => $medication->id,
+                'user_id' => $userId,
+                'taken_at' => null,
+                'scheduled_time' => $scheduledTime,
+                'scheduled_date' => $today,
+                'status' => 'skipped',
+            ]);
+        }
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Medication skipped.']);
+        }
+
+        return back()->with('success', 'Medication skipped.');
+    })->name('medications.skip');
+
     // Appointments List
     Route::get('/appointments', function () {
         $allAppointments = auth()->user()->appointments()

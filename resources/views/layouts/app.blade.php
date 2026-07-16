@@ -21,5 +21,8 @@
                 {{ $slot }}
             </main>
         </div>
+        
+        <!-- Global Alpine Dialog -->
+        <x-dialog />
     </body>
 </html>

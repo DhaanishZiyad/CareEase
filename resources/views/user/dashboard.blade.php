@@ -7,10 +7,9 @@
 
     <div class="flex flex-col items-center p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full min-h-[65vh] text-center mt-4">
         
-        <h3 class="text-slate-400 font-bold uppercase tracking-widest text-sm mb-8">What's Next</h3>
-
         <div id="dashboard-activity" class="w-full">
             @if($nextActivity)
+                <h3 class="text-slate-400 font-bold uppercase tracking-widest text-sm mb-8 text-center">What's Next</h3>
                 
                 <!-- THE FOCAL POINT -->
                 @if($nextActivity['type'] === 'timeSlot')
@@ -25,10 +24,20 @@
                                 <span>{{ $nextActivity['isTomorrow'] ? 'Tomorrow' : 'Today' }} • {{ $nextActivity['time'] }}</span>
                             </div>
                             <div class="flex items-center justify-center gap-2 font-bold text-xl">
-                                @if($nextActivity['carbon']->isFuture())
-                                    <span class="text-[#3063E6]">In {{ $nextActivity['carbon']->diffForHumans(null, true) }}</span>
+                                @php
+                                    $carbon = $nextActivity['carbon'];
+                                    $diffMins = $carbon->diffInMinutes(now(), false);
+                                    $earlyWindow = config('careease.medication.early_window', 30);
+                                    $gracePeriod = config('careease.medication.grace_period', 30);
+                                @endphp
+                                @if($diffMins < -$earlyWindow)
+                                    <span class="text-slate-500">In {{ $carbon->diffForHumans(null, true) }}</span>
+                                @elseif($diffMins < 0)
+                                    <span class="text-[#3063E6]">In {{ $carbon->diffForHumans(null, true) }}</span>
+                                @elseif($diffMins <= $gracePeriod)
+                                    <span class="text-[#3063E6]">Due Now</span>
                                 @else
-                                    <span class="text-amber-500">Overdue</span>
+                                    <span class="text-amber-500">Overdue by {{ $carbon->diffForHumans(now(), true) }}</span>
                                 @endif
                             </div>
                         </div>
@@ -185,13 +194,14 @@
                 
             @else
                 <div class="flex flex-col items-center justify-center text-center animate-fade-in-up mt-12">
-                    <div class="w-28 h-28 bg-[#1FA84A] text-white rounded-full flex items-center justify-center mb-8 shadow-xl shadow-green-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-14 h-14">
+                    <div class="w-24 h-24 bg-[#1FA84A] text-white rounded-full flex items-center justify-center mb-8 shadow-xl shadow-green-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-12 h-12">
                           <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                         </svg>
                     </div>
-                    <h3 class="text-slate-900 text-5xl font-extrabold mb-4 tracking-tight">All caught up!</h3>
-                    <p class="text-slate-500 font-medium text-xl max-w-xs">You have no upcoming events scheduled right now.</p>
+                    <h3 class="text-slate-900 text-5xl font-extrabold mb-4 tracking-tight">You're all set!</h3>
+                    <p class="text-slate-500 font-medium text-xl max-w-sm">No medications or appointments are due right now.</p>
+                    <p class="text-slate-400 font-medium text-lg mt-3 max-w-sm">We'll let you know when it's time for your next reminder.</p>
                 </div>
             @endif
         </div>

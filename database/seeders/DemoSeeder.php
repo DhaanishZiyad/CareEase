@@ -6,7 +6,6 @@ use App\Models\Appointment;
 use App\Models\HealthcareProvider;
 use App\Models\MedicalRecord;
 use App\Models\Medication;
-use App\Models\MedicationLog;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -39,22 +38,52 @@ class DemoSeeder extends Seeder
 
         // ── Create Medications ───────────────────────────────
 
-        $paracetamol = Medication::create([
+        Medication::create([
             'user_id' => $user->id,
-            'name' => 'Paracetamol 500mg',
-            'dosage_amount' => '1/2',
+            'name' => 'Lisinopril 10mg',
+            'dosage_amount' => '1',
             'dosage_type' => 'Tablet',
-            'times' => ['10:00 AM', '08:00 PM'],
+            'times' => ['08:00 AM'],
             'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
             'status' => 'active',
         ]);
 
         Medication::create([
             'user_id' => $user->id,
+            'name' => 'Aspirin 81mg',
+            'dosage_amount' => '1',
+            'dosage_type' => 'Tablet',
+            'times' => ['08:00 AM'],
+            'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
+            'status' => 'active',
+        ]);
+        
+        Medication::create([
+            'user_id' => $user->id,
             'name' => 'Vitamin D',
             'dosage_amount' => '1',
             'dosage_type' => 'Tablet',
-            'times' => ['10:00 AM'],
+            'times' => ['08:00 AM'],
+            'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
+            'status' => 'active',
+        ]);
+
+        Medication::create([
+            'user_id' => $user->id,
+            'name' => 'Ibuprofen 400mg',
+            'dosage_amount' => '1',
+            'dosage_type' => 'Tablet',
+            'times' => ['01:00 PM'],
+            'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
+            'status' => 'active',
+        ]);
+
+        Medication::create([
+            'user_id' => $user->id,
+            'name' => 'Paracetamol 500mg',
+            'dosage_amount' => '1/2',
+            'dosage_type' => 'Tablet',
+            'times' => ['08:00 AM', '08:00 PM'],
             'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
             'status' => 'active',
         ]);
@@ -68,16 +97,25 @@ class DemoSeeder extends Seeder
             'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
             'status' => 'active',
         ]);
-
-        // ── Create a Medication Log Entry ────────────────────
-        // Pre-mark Paracetamol 10:00 AM dose as taken today
-
-        MedicationLog::create([
-            'medication_id' => $paracetamol->id,
+        
+        Medication::create([
             'user_id' => $user->id,
-            'taken_at' => now()->subHours(2),
-            'scheduled_time' => '10:00 AM',
-            'scheduled_date' => now()->toDateString(),
+            'name' => 'Atorvastatin 20mg',
+            'dosage_amount' => '1',
+            'dosage_type' => 'Tablet',
+            'times' => ['10:00 PM'],
+            'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
+            'status' => 'active',
+        ]);
+        
+        Medication::create([
+            'user_id' => $user->id,
+            'name' => 'Melatonin 5mg',
+            'dosage_amount' => '1',
+            'dosage_type' => 'Tablet',
+            'times' => ['10:00 PM'],
+            'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
+            'status' => 'active',
         ]);
 
         // ── Create Healthcare Providers ──────────────────────
@@ -102,14 +140,21 @@ class DemoSeeder extends Seeder
             'specialty' => 'Cardiology',
             'location' => 'Heart Centre, City Hospital',
         ]);
+        
+        $drWickrama = HealthcareProvider::create([
+            'user_id' => $user->id,
+            'name' => 'Dr. Wickrama',
+            'specialty' => 'Optometry',
+            'location' => 'Vision Care, East Wing',
+        ]);
 
         // ── Create Appointments ──────────────────────────────
 
         Appointment::create([
             'user_id' => $user->id,
             'provider_id' => $drSilva->id,
-            'date' => now()->addDays(3)->toDateString(),
-            'time' => '2:00 PM',
+            'date' => now()->toDateString(),
+            'time' => '03:00 PM',
             'status' => 'upcoming',
             'notes' => 'Routine general checkup. Bring previous blood test results.',
         ]);
@@ -117,10 +162,28 @@ class DemoSeeder extends Seeder
         Appointment::create([
             'user_id' => $user->id,
             'provider_id' => $drPerera->id,
-            'date' => now()->addDays(8)->toDateString(),
-            'time' => '10:30 AM',
+            'date' => now()->addDays(1)->toDateString(),
+            'time' => '09:00 AM',
             'status' => 'upcoming',
             'notes' => 'Regular dental cleaning.',
+        ]);
+        
+        Appointment::create([
+            'user_id' => $user->id,
+            'provider_id' => $drWickrama->id,
+            'date' => now()->addDays(2)->toDateString(),
+            'time' => '11:30 AM',
+            'status' => 'upcoming',
+            'notes' => 'Eye exam for new glasses.',
+        ]);
+
+        Appointment::create([
+            'user_id' => $user->id,
+            'provider_id' => $drFernando->id,
+            'date' => now()->addDays(14)->toDateString(),
+            'time' => '02:00 PM',
+            'status' => 'upcoming',
+            'notes' => 'Follow up on heart medication.',
         ]);
 
         Appointment::create([
@@ -136,7 +199,7 @@ class DemoSeeder extends Seeder
             'user_id' => $user->id,
             'provider_id' => $drFernando->id,
             'date' => now()->subDays(45)->toDateString(),
-            'time' => '3:00 PM',
+            'time' => '03:00 PM',
             'status' => 'completed',
             'notes' => 'Heart function check — all clear.',
         ]);

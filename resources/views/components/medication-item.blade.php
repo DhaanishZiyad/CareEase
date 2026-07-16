@@ -1,8 +1,18 @@
-@props(['medication', 'time' => null, 'role' => 'user', 'takenToday' => []])
+@props(['medication', 'time' => null, 'role' => 'user', 'takenToday' => [], 'hideTime' => false])
 
 @php
     $displayTime = $time ?? ($medication->times[0] ?? 'N/A');
     $isTaken = in_array($medication->id . ':' . $displayTime, $takenToday);
+    
+    $carbonTime = \Carbon\Carbon::parse(today()->format('Y-m-d') . ' ' . $displayTime);
+    $diffMins = $carbonTime->diffInMinutes(now(), false);
+    
+    $earlyWindow = config('careease.medication.early_window', 30);
+    $gracePeriod = config('careease.medication.grace_period', 30);
+    
+    $isTooEarly = $diffMins < -$earlyWindow;
+    $isOverdue = $diffMins > $gracePeriod;
+    $earlyTimeForHumans = $carbonTime->diffForHumans(null, true);
 @endphp
 
 @if($role === 'support')
@@ -48,10 +58,10 @@
     </div>
 @else
     <!-- User Role: Mark as Taken UI -->
-    <div x-data="{ taken: {{ $isTaken ? 'true' : 'false' }}, loading: false, error: false }" class="bg-white border-2 border-blue-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm mb-4 transition-all duration-300" :class="taken ? 'opacity-75 bg-slate-50 border-slate-200 shadow-none' : ''">
+    <div x-data="{ taken: {{ $isTaken ? 'true' : 'false' }}, loading: false, error: false }" class="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm mb-4 transition-all duration-300" :class="taken ? 'opacity-50 bg-slate-50 border-transparent shadow-none scale-[0.97]' : ''">
         <div class="flex items-center gap-4">
             <div class="flex items-center justify-center w-14 h-14 rounded-xl flex-shrink-0 transition-colors"
-                 :class="taken ? 'bg-green-100 text-[#1FA84A]' : 'bg-blue-50 text-[#3063E6]'">
+                 :class="taken ? 'bg-green-100 text-[#1FA84A]' : 'bg-slate-100 text-slate-500'">
                 <svg x-show="!taken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8">
                   <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
                   <path d="m8.5 8.5 7 7"/>
@@ -63,68 +73,141 @@
             <div>
                 <h4 class="text-slate-900 font-bold text-xl leading-tight transition-all" :class="taken ? 'text-slate-500 line-through' : ''">{{ $medication->name }}</h4>
                 <p class="text-slate-500 font-medium text-base mt-1">
-                    {{ $medication->dosage_amount }} {{ strtolower($medication->dosage_type) }} 
-                    <span class="mx-1.5">•</span> 
-                    {{ $displayTime }}
+                    Take {{ $medication->dosage_amount }} {{ strtolower($medication->dosage_type) }} 
+                    @if(!$hideTime)
+                        <span class="mx-1.5">•</span> 
+                        {{ $displayTime }}
+                    @endif
                 </p>
                 <p x-show="error" x-text="error" class="text-red-600 text-sm font-medium mt-1" style="display: none;"></p>
             </div>
         </div>
         
-        <form method="POST" action="{{ route('user.medications.take', $medication) }}" 
-              @submit.prevent="
-                  if(loading || taken) return;
-                  loading = true; 
-                  error = false;
-                  fetch($el.action, {
-                      method: 'POST',
-                      headers: {
-                          'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                          'Accept': 'application/json',
-                          'Content-Type': 'application/json'
-                      },
-                      body: JSON.stringify({ scheduled_time: '{{ $displayTime }}' })
-                  })
-                  .then(res => res.json())
-                  .then(data => {
-                      loading = false;
-                      if(data.success) {
-                          taken = true;
-                      } else {
-                          error = data.message || 'Failed to update';
-                      }
-                  })
-                  .catch(err => {
-                      loading = false;
-                      error = 'Network error occurred';
-                  })
-              " 
-              class="w-full sm:w-auto relative">
-            <button type="submit" 
-                    class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-normal text-lg transition-all shadow-sm flex items-center justify-center relative overflow-hidden"
-                    :class="taken || loading ? 'bg-slate-100 text-slate-500 cursor-not-allowed shadow-none border border-slate-200' : 'bg-[#3063E6] hover:bg-blue-700 text-white'"
-                    :disabled="taken || loading">
-                
-                <!-- Normal State -->
-                <span x-show="!taken && !loading">Mark as Taken</span>
-                
-                <!-- Loading State -->
-                <span x-show="loading" style="display: none;" class="flex items-center gap-2 font-medium">
-                    <svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Saving...
-                </span>
+        
+        <div class="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[160px] shrink-0">
+            
+            <form method="POST" action="{{ route('user.medications.take', $medication) }}" 
+                  @submit.prevent="
+                      if(loading || taken) return;
+                      
+                      let executeFetch = () => {
+                          loading = true; 
+                          error = false;
+                          fetch($el.action, {
+                              method: 'POST',
+                              headers: {
+                                  'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                  'Accept': 'application/json',
+                                  'Content-Type': 'application/json'
+                              },
+                              body: JSON.stringify({ scheduled_time: '{{ $displayTime }}' })
+                          })
+                          .then(res => res.json())
+                          .then(data => {
+                              loading = false;
+                              if(data.success) {
+                                  taken = true;
+                                  $dispatch('medication-resolved');
+                              } else {
+                                  error = data.message || 'Failed to update';
+                              }
+                          })
+                          .catch(err => {
+                              loading = false;
+                              error = 'Network error occurred';
+                          });
+                      };
 
-                <!-- Taken State -->
-                <span x-show="taken" style="display: none;" class="flex items-center gap-2 font-medium text-slate-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-5 h-5 text-[#1FA84A]">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                    Taken
-                </span>
-            </button>
-        </form>
+                      @if($isTooEarly)
+                          $dispatch('dialog', {
+                              title: 'Take Medication Early?',
+                              message: 'This medication is scheduled for <strong>{{ \Carbon\Carbon::parse($displayTime)->format('g:i A') }}</strong>.\n\nYou are marking it as taken <strong>{{ $earlyTimeForHumans }} early</strong>.\n\nOnly continue if you have already taken this medication.',
+                              type: 'info',
+                              confirmText: 'Yes, Mark as Taken',
+                              cancelText: 'Cancel',
+                              onConfirm: executeFetch
+                          });
+                      @else
+                          executeFetch();
+                      @endif
+                  " 
+                  class="w-full relative">
+                <button type="submit" 
+                        class="w-full px-6 py-3.5 rounded-xl font-bold text-lg transition-all shadow-sm flex items-center justify-center relative overflow-hidden"
+                        :class="taken || loading ? 'bg-slate-100 text-slate-500 cursor-not-allowed shadow-none border border-slate-200' : 'bg-[#3063E6] hover:bg-blue-700 text-white'"
+                        :disabled="taken || loading">
+                    
+                    <!-- Normal State -->
+                    <span x-show="!taken && !loading">Mark as Taken</span>
+                    
+                    <!-- Loading State -->
+                    <span x-show="loading" style="display: none;" class="flex items-center gap-2 font-medium">
+                        <svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Saving...
+                    </span>
+
+                    <!-- Taken State -->
+                    <span x-show="taken" style="display: none;" class="flex items-center gap-2 font-medium text-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-5 h-5 text-[#1FA84A]">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        Taken
+                    </span>
+                </button>
+            </form>
+
+            @if($isOverdue && !$isTaken)
+                <form method="POST" action="{{ route('user.medications.skip', $medication) }}" 
+                      @submit.prevent="
+                          if(loading || taken) return;
+                          
+                          let executeSkip = () => {
+                              loading = true; 
+                              fetch($el.action, {
+                                  method: 'POST',
+                                  headers: {
+                                      'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                      'Accept': 'application/json',
+                                      'Content-Type': 'application/json'
+                                  },
+                                  body: JSON.stringify({ scheduled_time: '{{ $displayTime }}' })
+                              })
+                              .then(res => res.json())
+                              .then(data => {
+                                  loading = false;
+                                  if(data.success) {
+                                      taken = true;
+                                      $el.closest('.bg-white').style.display = 'none'; // Hide the entire component on skip
+                                      $dispatch('medication-resolved');
+                                  }
+                              })
+                              .catch(err => {
+                                  loading = false;
+                                  error = 'Network error occurred';
+                              });
+                          };
+
+                          $dispatch('dialog', {
+                              title: 'Skip this dose?',
+                              message: 'Are you sure you want to skip taking <strong>{{ $medication->name }}</strong> for <strong>{{ \Carbon\Carbon::parse($displayTime)->format('g:i A') }}</strong>?\n\nThis will remove it from your schedule for today.',
+                              type: 'warning',
+                              confirmText: 'Yes, Skip Dose',
+                              cancelText: 'Cancel',
+                              onConfirm: executeSkip
+                          });
+                      " 
+                      class="w-full mt-2">
+                    <button type="submit" 
+                            class="w-full px-6 py-2.5 rounded-xl font-medium text-base transition-all shadow-sm border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-400"
+                            :class="taken || loading ? 'border-slate-200 text-slate-400 cursor-not-allowed shadow-none' : ''"
+                            :disabled="taken || loading">
+                        Skip Dose
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
 @endif
