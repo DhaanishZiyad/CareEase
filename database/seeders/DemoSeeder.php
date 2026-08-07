@@ -212,6 +212,8 @@ class DemoSeeder extends Seeder
             'file_path' => 'records/sample_blood_test.pdf',
             'file_type' => 'pdf',
             'category' => 'Lab Results',
+            'description' => 'Routine laboratory blood analysis checking cholesterol and sugar levels.',
+            'record_date' => '2026-06-15',
             'uploaded_by' => $support->id,
         ]);
 
@@ -221,6 +223,8 @@ class DemoSeeder extends Seeder
             'file_path' => 'records/sample_xray.pdf',
             'file_type' => 'pdf',
             'category' => 'Imaging',
+            'description' => 'Radiology report following routine chest examination. No abnormalities detected.',
+            'record_date' => '2026-05-10',
             'uploaded_by' => $support->id,
         ]);
 
@@ -230,6 +234,8 @@ class DemoSeeder extends Seeder
             'file_path' => 'records/sample_discharge.pdf',
             'file_type' => 'pdf',
             'category' => 'Hospital Records',
+            'description' => 'Summary report from City Hospital inpatient stay regarding minor surgery.',
+            'record_date' => '2026-04-22',
             'uploaded_by' => $support->id,
         ]);
     }

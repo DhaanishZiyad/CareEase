@@ -2,11 +2,21 @@
     @php
         $totalMeds = count($medsAtTime);
         $completedMeds = collect($medsAtTime)->filter(function($med) use ($takenToday) {
-            return in_array($med['medication']->id . ':' . $med['time'], $takenToday);
+            return array_key_exists($med['medication']->id . ':' . $med['time'], $takenToday);
         })->count();
     @endphp
 
-    <div class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full pt-8">
+    <div x-data="struggleDetector({
+             screen: 'medications.timeslot',
+             adaptiveEnabled: {{ $adaptiveEnabled ? 'true' : 'false' }},
+             thresholds: {
+                 errorThreshold:   {{ $struggleThresholds['error_threshold'] ?? 2 }},
+                 idleTimeoutMs:    {{ $struggleThresholds['idle_timeout_ms'] ?? 15000 }},
+                 backNavThreshold: {{ $struggleThresholds['back_nav_threshold'] ?? 3 }}
+             }
+         })"
+         @medication-error.window="onError()"
+         class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full pt-8">
         
         <div class="mb-8 flex flex-col gap-4">
             <a href="{{ route('user.dashboard') }}" class="text-slate-400 font-bold text-sm flex items-center gap-1.5 w-max hover:text-slate-800 transition">

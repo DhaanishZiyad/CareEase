@@ -1,6 +1,18 @@
 <x-app-layout>
     <x-page-header title="Book Appointment" :backUrl="route('user.appointments')" />
 
+    {{-- Struggle detector wrapper — tracks idle, back-nav, and form errors on this screen --}}
+    <div x-data="struggleDetector({
+             screen: 'appointments.book',
+             adaptiveEnabled: {{ $adaptiveEnabled ? 'true' : 'false' }},
+             thresholds: {
+                 errorThreshold:   {{ $struggleThresholds['error_threshold'] ?? 2 }},
+                 idleTimeoutMs:    {{ $struggleThresholds['idle_timeout_ms'] ?? 15000 }},
+                 backNavThreshold: {{ $struggleThresholds['back_nav_threshold'] ?? 3 }}
+             }
+         })"
+         @appointment-error.window="onError()">
+
     <div class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full"
          x-data="{ 
              step: 1, 
@@ -30,11 +42,13 @@
                          this.success = true;
                      } else {
                          this.error = data.message || 'Failed to book appointment.';
+                         this.$dispatch('appointment-error');
                      }
                  })
                  .catch(() => {
                      this.loading = false;
                      this.error = 'A network error occurred. Please try again.';
+                     this.$dispatch('appointment-error');
                  });
              }
          }">
@@ -168,6 +182,8 @@
             </a>
         </div>
     </div>
+
+    </div> {{-- end struggleDetector wrapper --}}
 
     <x-bottom-nav role="user" active="appts" />
 </x-app-layout>

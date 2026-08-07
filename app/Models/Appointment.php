@@ -32,4 +32,30 @@ class Appointment extends Model
     {
         return $this->belongsTo(HealthcareProvider::class, 'provider_id');
     }
+
+    public function getRelativeDateAttribute(): string
+    {
+        if (!$this->date) {
+            return '';
+        }
+
+        $now = now()->startOfDay();
+        $apptDate = $this->date->startOfDay();
+        
+        $diff = (int) $now->diffInDays($apptDate, false);
+
+        if ($diff === 0) {
+            return 'Today';
+        } elseif ($diff === 1) {
+            return 'Tomorrow';
+        } elseif ($diff === -1) {
+            return 'Yesterday';
+        } elseif ($diff > 1 && $diff < 7) {
+            return 'In ' . $diff . ' days';
+        } elseif ($diff < -1 && $diff > -7) {
+            return abs($diff) . ' days ago';
+        }
+        
+        return $this->date->format('M j, Y');
+    }
 }

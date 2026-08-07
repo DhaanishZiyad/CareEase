@@ -13,7 +13,13 @@ class MedicalRecord extends Model
         'file_path',
         'file_type',
         'category',
+        'description',
+        'record_date',
         'uploaded_by',
+    ];
+
+    protected $casts = [
+        'record_date' => 'date',
     ];
 
     public function user(): BelongsTo

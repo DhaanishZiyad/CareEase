@@ -11,53 +11,108 @@
             </div>
 
             @if($records->count() > 0)
-                <div class="flex flex-col gap-3 mb-4">
-                    @foreach($records->take(3) as $record)
-                        <div class="bg-white border-2 border-blue-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 bg-[#F0F4FC] text-[#3063E6] rounded-full flex items-center justify-center flex-shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
-                                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                                    </svg>
-                                </div>
+                <div class="flex flex-col gap-3">
+                    @foreach($records->take(2) as $record)
+                        <a href="{{ route('user.records.show', $record) }}" class="block bg-white border-2 border-slate-200 hover:border-blue-200 rounded-2xl p-5 shadow-sm transition">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                 <div>
-                                    <h4 class="text-slate-900 font-bold text-base leading-tight">{{ $record->title }}</h4>
-                                    @if($record->category)
-                                        <span class="text-xs font-bold bg-blue-50 text-[#3063E6] px-2 py-0.5 rounded-full mt-1 inline-block">{{ $record->category }}</span>
+                                    <h4 class="text-slate-900 font-bold text-lg leading-tight">{{ $record->title }}</h4>
+                                    
+                                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                                        @if($record->category)
+                                            <span class="text-xs font-bold bg-blue-50 text-[#3063E6] px-2 py-0.5 rounded-md">{{ $record->category }}</span>
+                                        @endif
+                                        <span class="text-xs font-semibold text-slate-500">
+                                            {{ $record->record_date ? $record->record_date->format('F Y') : $record->created_at->format('F Y') }}
+                                        </span>
+                                    </div>
+                                    
+                                    @if($record->description)
+                                        <p class="text-slate-600 text-sm mt-3 line-clamp-2 leading-relaxed">{{ $record->description }}</p>
                                     @endif
                                 </div>
+                                <div class="hidden sm:flex text-slate-400 self-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                                    </svg>
+                                </div>
                             </div>
-                            <a href="{{ route('user.records.download', $record) }}"
-                               class="h-10 w-10 bg-[#F0F4FC] hover:bg-blue-100 text-[#3063E6] rounded-xl flex items-center justify-center transition flex-shrink-0"
-                               title="Download">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                                </svg>
-                            </a>
-                        </div>
+                        </a>
                     @endforeach
                 </div>
-
-                <a href="{{ route('user.records') }}"
-                   class="w-full h-14 border-2 border-[#3063E6] text-[#3063E6] rounded-2xl font-normal text-lg flex items-center justify-center gap-2 hover:bg-blue-50 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                    </svg>
-                    View All Records
-                </a>
             @else
-                <a href="{{ route('user.records') }}"
-                   class="w-full h-14 border-2 border-[#3063E6] text-[#3063E6] rounded-2xl font-normal text-lg flex items-center justify-center gap-2 hover:bg-blue-50 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                    </svg>
-                    Medical Records
-                </a>
+                <div class="bg-white border-2 border-slate-200 border-dashed rounded-2xl p-6 text-center shadow-sm">
+                    <p class="text-slate-500 font-medium">No medical records available.</p>
+                </div>
             @endif
         </div>
 
-        {{-- Divider --}}
-        <div class="border-t border-slate-200 my-6"></div>
+        {{-- Care Network Section --}}
+        <div class="mb-8">
+            <h2 class="text-slate-900 text-xl font-bold mb-4">Care Network</h2>
+            <div class="flex flex-col gap-3">
+                <a href="{{ route('user.care-network') }}"
+                   class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex items-center justify-between shadow-sm hover:border-blue-200 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-slate-900 font-bold text-base">Linked Support Person</p>
+                            <p class="text-slate-500 text-sm">Manage who helps with your care</p>
+                        </div>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        {{-- Preferences Section --}}
+        <div class="mb-8">
+            <h2 class="text-slate-900 text-xl font-bold mb-4">Preferences</h2>
+            <div class="flex flex-col gap-3">
+                <a href="{{ route('user.preferences.accessibility') }}"
+                   class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex items-center justify-between shadow-sm hover:border-blue-200 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 1.5v6m0-6h5.25m-5.25 0H6.75m5.25 6L15 21m-3-6.5L9 21" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-slate-900 font-bold text-base">Accessibility</p>
+                            <p class="text-slate-500 text-sm">Text size, contrast, voice</p>
+                        </div>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                </a>
+                
+                <a href="{{ route('user.preferences.settings') }}"
+                   class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex items-center justify-between shadow-sm hover:border-blue-200 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 0 1 1.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.559.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.894.149c-.424.07-.764.383-.929.78-.165.398-.143.854.107 1.204l.528.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 0 1-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.398.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 0 1-.12-1.45l.527-.737c.25-.35.272-.806.108-1.204-.165-.397-.506-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 0 1 .12-1.45l.773-.773a1.125 1.125 0 0 1 1.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894Z" />
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-slate-900 font-bold text-base">App Settings</p>
+                            <p class="text-slate-500 text-sm">Notifications & preferences</p>
+                        </div>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                </a>
+            </div>
+        </div>
 
         {{-- Account Section --}}
         <div class="mb-6">
@@ -84,16 +139,19 @@
         </div>
 
         {{-- Sign Out --}}
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit"
-                    class="w-full h-14 border-2 border-red-200 text-red-600 rounded-2xl font-normal text-lg flex items-center justify-center gap-2 hover:bg-red-50 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
-                </svg>
-                Sign Out
-            </button>
-        </form>
+        <div class="mt-10">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                        class="w-full h-14 border-2 border-red-200 text-red-600 rounded-2xl font-normal text-lg flex items-center justify-center gap-2 hover:bg-red-50 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                    </svg>
+                    Sign Out
+                </button>
+            </form>
+        </div>
+        
     </div>
 
     <x-bottom-nav role="user" active="more" />

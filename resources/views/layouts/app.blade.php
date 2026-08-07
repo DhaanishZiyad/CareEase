@@ -13,6 +13,20 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <!-- Large Text accessibility mode — applied when ce-large-text is on <html> -->
+        <style>
+            html.ce-large-text {
+                font-size: 120%;
+            }
+            html.ce-large-text button,
+            html.ce-large-text a,
+            html.ce-large-text input,
+            html.ce-large-text select,
+            html.ce-large-text textarea {
+                min-height: 3.5rem;
+            }
+        </style>
     </head>
     <body class="font-sans antialiased text-slate-900 bg-[#FAFAFA]">
         <div class="min-h-screen flex flex-col">
@@ -24,5 +38,8 @@
         
         <!-- Global Alpine Dialog -->
         <x-dialog />
+
+        <!-- Global Adaptive Accessibility Prompt -->
+        <x-accessibility-prompt />
     </body>
 </html>

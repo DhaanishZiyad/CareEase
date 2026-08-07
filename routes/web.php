@@ -1,7 +1,17 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StruggleEventController;
 use Illuminate\Support\Facades\Route;
+
+// ── Struggle Detection API ───────────────────────────────────
+// Accepts auth or guest (user_id nullable). No CSRF exemption needed
+// since this is a standard web route using the session cookie.
+
+Route::post('/api/struggle-events', [StruggleEventController::class, 'store'])
+    ->middleware('web')
+    ->name('api.struggle-events.store');
+
 
 // ── Public ───────────────────────────────────────────────────
 
@@ -51,7 +61,7 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
             ->get();
 
         $takenToday = $logsToday
-            ->map(fn($log) => $log->medication_id . ':' . $log->scheduled_time)
+            ->mapWithKeys(fn($log) => [$log->medication_id . ':' . $log->scheduled_time => $log->status ?? 'taken'])
             ->toArray();
 
         $takenMedIds = $logsToday
@@ -65,7 +75,7 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         // Filter out taken medications
         $untakenToday = array_filter($todayMeds, function($item) use ($takenToday) {
             $key = $item['medication']->id . ':' . $item['time'];
-            return !in_array($key, $takenToday);
+            return !array_key_exists($key, $takenToday);
         });
 
         // Group remaining today's doses by time
@@ -141,7 +151,7 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
             ->whereDate('scheduled_date', today())
             ->where('scheduled_time', $time)
             ->get()
-            ->map(fn($log) => $log->medication_id . ':' . $log->scheduled_time)
+            ->mapWithKeys(fn($log) => [$log->medication_id . ':' . $log->scheduled_time => $log->status ?? 'taken'])
             ->toArray();
 
         return view('user.medication-timeslot', compact('time', 'medsAtTime', 'takenToday'));
@@ -172,7 +182,7 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         $takenToday = $user->medicationLogs()
             ->whereDate('scheduled_date', today())
             ->get()
-            ->map(fn($log) => $log->medication_id . ':' . $log->scheduled_time)
+            ->mapWithKeys(fn($log) => [$log->medication_id . ':' . $log->scheduled_time => $log->status ?? 'taken'])
             ->toArray();
 
         return view('user.medications', compact('groupedMeds', 'takenToday'));
@@ -249,17 +259,24 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
             ->with('provider')
             ->get();
 
-        $upcoming = $allAppointments->filter(function($appt) {
+        $today = $allAppointments->filter(function($appt) {
             $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
-            return !$apptCarbon->isPast();
+            return $apptCarbon->isToday();
         })->sortBy(function($appt) {
             return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
         });
 
-        $recent = $allAppointments->filter(function($appt) {
+        $tomorrow = $allAppointments->filter(function($appt) {
             $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
-            return $apptCarbon->isPast() && $apptCarbon->isToday();
-        })->sortByDesc(function($appt) {
+            return $apptCarbon->isTomorrow();
+        })->sortBy(function($appt) {
+            return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
+        });
+
+        $upcoming = $allAppointments->filter(function($appt) {
+            $apptCarbon = \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time);
+            return !$apptCarbon->isPast() && !$apptCarbon->isToday() && !$apptCarbon->isTomorrow();
+        })->sortBy(function($appt) {
             return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
         });
 
@@ -270,7 +287,7 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
             return \Carbon\Carbon::parse(\Carbon\Carbon::parse($appt->date)->format('Y-m-d') . ' ' . $appt->time)->timestamp;
         });
 
-        return view('user.appointments', compact('upcoming', 'recent', 'past'));
+        return view('user.appointments', compact('today', 'tomorrow', 'upcoming', 'past'));
     })->name('appointments');
 
     // Book Appointment – show booking form
@@ -326,6 +343,12 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         return view('user.records', compact('records'));
     })->name('records');
 
+    // View a medical record details
+    Route::get('/records/{record}', function (\App\Models\MedicalRecord $record) {
+        if ($record->user_id !== auth()->id()) abort(403);
+        return view('user.record-show', compact('record'));
+    })->name('records.show');
+
     // Download / open a medical record
     Route::get('/records/{record}/download', function (\App\Models\MedicalRecord $record) {
         if ($record->user_id !== auth()->id()) abort(403);
@@ -339,11 +362,24 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         return response()->download($path, $record->title . '.' . $record->file_type);
     })->name('records.download');
 
-    // More page
+    // More page (Hub)
     Route::get('/more', function () {
         $records = auth()->user()->medicalRecords()->orderBy('created_at', 'desc')->get();
         return view('user.more', compact('records'));
     })->name('more');
+
+    // Placeholder pages for More Hub
+    Route::get('/care-network', function () {
+        return view('user.care-network');
+    })->name('care-network');
+
+    Route::get('/preferences/accessibility', function () {
+        return view('user.accessibility');
+    })->name('preferences.accessibility');
+
+    Route::get('/preferences/settings', function () {
+        return view('user.settings');
+    })->name('preferences.settings');
 });
 
 // ── Support Person Routes ────────────────────────────────────
