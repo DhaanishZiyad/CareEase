@@ -3,9 +3,34 @@
 @php
     $bgColor = $color === 'blue' ? 'bg-[#F8FAFC]' : 'bg-slate-50';
     $borderClass = $color === 'blue' ? 'border-2 border-blue-100' : 'border-2 border-slate-200';
+    $isPast = $color === 'gray';
+    $isCancelled = $appointment->status === 'cancelled';
+    $opacityClass = ($isPast && $isCancelled) ? 'opacity-60' : 'opacity-100';
 @endphp
 
-<div x-data="{ expanded: false }" class="{{ $bgColor }} {{ $borderClass }} rounded-2xl shadow-sm overflow-hidden mb-4">
+<div x-data="{ 
+    expanded: false,
+    cancelAppointment(id, providerName, date, time) {
+        $dispatch('dialog', {
+            title: 'Cancel Appointment?',
+            message: 'Cancel this appointment with ' + providerName + ' on ' + date + ' at ' + time + '?\n\nThis can\'t be undone.',
+            type: 'warning',
+            confirmText: 'No, Keep It',
+            cancelText: 'Yes, Cancel Appointment',
+            onCancel: () => {
+                fetch('/user/appointments/' + id + '/cancel', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    }
+                }).then(res => {
+                    if (res.ok) window.location.reload();
+                });
+            }
+        });
+    }
+}" class="{{ $bgColor }} {{ $borderClass }} {{ $opacityClass }} rounded-2xl shadow-sm overflow-hidden mb-4">
     {{-- Collapsed Row --}}
     <div @click="expanded = !expanded" class="p-5 flex items-center justify-between gap-5 cursor-pointer hover:bg-slate-100/50 transition-colors">
         <div class="flex items-center gap-4">
@@ -15,7 +40,16 @@
                 </svg>
             </div>
             <div>
-                <h4 class="text-slate-900 font-bold text-xl">{{ $appointment->provider->name ?? 'Unknown Provider' }}</h4>
+                <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                    <h4 class="text-slate-900 font-bold text-xl">{{ $appointment->provider->name ?? 'Unknown Provider' }}</h4>
+                    @if($isPast)
+                        @if($isCancelled)
+                            <span class="inline-flex items-center rounded-lg bg-red-100 px-2.5 py-0.5 text-sm font-bold text-red-800">Cancelled</span>
+                        @else
+                            <span class="inline-flex items-center rounded-lg bg-slate-200 px-2.5 py-0.5 text-sm font-bold text-slate-700">Completed</span>
+                        @endif
+                    @endif
+                </div>
                 <p class="text-slate-700 text-base font-medium">{{ $appointment->provider->specialty ?? 'General' }}</p>
                 <p class="text-slate-500 text-base mt-1 whitespace-nowrap">{{ $appointment->relative_date }} • {{ $appointment->time }}</p>
             </div>
@@ -63,6 +97,16 @@
         
         @if($role === 'support' && $appointment->status === 'upcoming')
             <button class="sm:hidden w-full mt-4 h-12 bg-[#DE0A0A] hover:bg-red-700 text-white font-medium rounded-xl shadow-sm transition" @click.stop="if(confirm('Cancel appointment?')) { /* TODO */ }">Cancel</button>
+        @endif
+
+        @if(!$isPast && $appointment->status !== 'cancelled' && $role === 'user')
+            <div class="mt-4 pt-4 border-t border-slate-200">
+                <button type="button" 
+                        @click.stop="cancelAppointment({{ $appointment->id }}, '{{ addslashes($appointment->provider->name ?? '') }}', '{{ addslashes($appointment->relative_date) }}', '{{ addslashes($appointment->time) }}')"
+                        class="text-red-600 hover:text-red-800 font-medium text-base underline decoration-red-200 underline-offset-4 hover:decoration-red-400 transition-colors">
+                    Cancel Appointment
+                </button>
+            </div>
         @endif
     </div>
 </div>

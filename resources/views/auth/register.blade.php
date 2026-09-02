@@ -12,7 +12,7 @@
 
         <!-- Heading -->
         <h2 class="text-2xl md:text-3xl font-bold text-center text-slate-900 mb-2 tracking-tight">Create Account</h2>
-        <p class="text-center text-slate-500 mb-10 text-sm">Register as a Support Person to manage your loved one's healthcare.</p>
+        <p class="text-center text-slate-500 mb-10 text-sm">Create your account to get started with CareEase.</p>
 
         <form method="POST" action="{{ route('register') }}">
             @csrf

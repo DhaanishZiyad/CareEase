@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\HealthcareProvider;
 use App\Models\MedicalRecord;
 use App\Models\Medication;
+use App\Models\ProviderAvailability;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -148,7 +149,41 @@ class DemoSeeder extends Seeder
             'location' => 'Vision Care, East Wing',
         ]);
 
-        // ── Create Appointments ──────────────────────────────
+        // ── Seed Provider Availabilities ─────────────────────────
+        // day_of_week: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+
+        // Dr. Silva — General Practice
+        // Available: Monday (1), Wednesday (3), Friday (5) — morning slots
+        foreach ([1, 3, 5] as $day) {
+            foreach (['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'] as $time) {
+                ProviderAvailability::create(['provider_id' => $drSilva->id, 'day_of_week' => $day, 'time' => $time]);
+            }
+        }
+
+        // Dr. Perera — Dentistry
+        // Available: Tuesday (2), Thursday (4), Saturday (6) — morning slots only
+        foreach ([2, 4, 6] as $day) {
+            foreach (['8:30 AM', '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM'] as $time) {
+                ProviderAvailability::create(['provider_id' => $drPerera->id, 'day_of_week' => $day, 'time' => $time]);
+            }
+        }
+
+        // Dr. Fernando — Cardiology
+        // Available: Monday (1), Thursday (4) — afternoon slots only
+        foreach ([1, 4] as $day) {
+            foreach (['1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM'] as $time) {
+                ProviderAvailability::create(['provider_id' => $drFernando->id, 'day_of_week' => $day, 'time' => $time]);
+            }
+        }
+
+        // Dr. Wickrama — Optometry
+        // Available: Wednesday (3), Saturday (6) — mixed morning and afternoon
+        foreach ([3, 6] as $day) {
+            foreach (['10:00 AM', '10:30 AM', '11:00 AM', '2:00 PM', '2:30 PM', '3:00 PM'] as $time) {
+                ProviderAvailability::create(['provider_id' => $drWickrama->id, 'day_of_week' => $day, 'time' => $time]);
+            }
+        }
+
 
         Appointment::create([
             'user_id' => $user->id,

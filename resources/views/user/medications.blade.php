@@ -3,9 +3,18 @@
 
     <div class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full pt-8 flex flex-col gap-8">
         
-        <div class="flex items-baseline gap-2">
-            <h2 class="text-slate-900 text-3xl font-extrabold tracking-tight">Today</h2>
-            <p class="text-slate-500 font-bold text-lg">&bull; {{ now()->format('M j') }}</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
+            <div class="flex items-baseline gap-2">
+                <h2 class="text-slate-900 text-3xl font-extrabold tracking-tight">Today</h2>
+                <p class="text-slate-500 font-bold text-lg">&bull; {{ now()->format('M j') }}</p>
+            </div>
+            <a href="{{ route('user.medications.manage') }}"
+               class="inline-flex w-full sm:w-auto items-center justify-center gap-2 h-12 sm:h-10 px-4 border-2 border-[#3063E6] text-[#3063E6] hover:bg-blue-50 font-bold text-base rounded-xl transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add / Manage
+            </a>
         </div>
 
         <div class="flex flex-col w-full gap-6">
@@ -13,7 +22,7 @@
                 @php
                     $allTaken = true;
                     foreach ($medsAtTime as $med) {
-                        if (!in_array($med['medication']->id . ':' . $time, $takenToday)) {
+                        if (!array_key_exists($med['medication']->id . ':' . $time, $takenToday)) {
                             $allTaken = false;
                             break;
                         }
@@ -42,7 +51,7 @@
                         @endphp
                         @foreach($displayMeds as $med)
                             @php
-                                $isTaken = in_array($med['medication']->id . ':' . $time, $takenToday);
+                                $isTaken = array_key_exists($med['medication']->id . ':' . $time, $takenToday);
                             @endphp
                             <div class="flex items-center gap-3">
                                 <div class="w-2.5 h-2.5 rounded-full {{ $isTaken ? 'bg-green-500' : 'bg-slate-300' }}"></div>

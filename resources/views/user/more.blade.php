@@ -51,7 +51,7 @@
         <div class="mb-8">
             <h2 class="text-slate-900 text-xl font-bold mb-4">Care Network</h2>
             <div class="flex flex-col gap-3">
-                <a href="{{ route('user.care-network') }}"
+                <a href="{{ route('user.providers') }}"
                    class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex items-center justify-between shadow-sm hover:border-blue-200 transition">
                     <div class="flex items-center gap-4">
                         <div class="w-11 h-11 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
@@ -60,8 +60,8 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-slate-900 font-bold text-base">Linked Support Person</p>
-                            <p class="text-slate-500 text-sm">Manage who helps with your care</p>
+                            <p class="text-slate-900 font-bold text-base">My Healthcare Providers</p>
+                            <p class="text-slate-500 text-sm">Doctors &amp; clinics for appointments</p>
                         </div>
                     </div>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">

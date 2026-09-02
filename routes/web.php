@@ -252,6 +252,65 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         return back()->with('success', 'Medication skipped.');
     })->name('medications.skip');
 
+    // List all medications (manage view — all, not just today)
+    Route::get('/medications/manage', function () {
+        $medications = auth()->user()->medications()->orderBy('name')->get();
+        return view('user.medications-manage', compact('medications'));
+    })->name('medications.manage');
+
+    // Show create form
+    Route::get('/medications/create', function () {
+        return view('user.medications-form');
+    })->name('medications.create');
+
+    // Store new medication
+    Route::post('/medications', function () {
+        $data = request()->validate([
+            'name'          => ['required', 'string', 'max:150'],
+            'dosage_amount' => ['required', 'string', 'max:20'],
+            'dosage_type'   => ['required', 'in:Tablet,Capsule,Liquid (ml),Injection,Patch,Drops,Other'],
+            'times'         => ['required', 'array', 'min:1'],
+            'times.*'       => ['required', 'string'],
+            'days'          => ['required', 'array', 'min:1'],
+            'days.*'        => ['required', 'in:Sun,Mon,Tue,Wed,Thur,Fri,Sat'],
+        ]);
+
+        auth()->user()->medications()->create(array_merge($data, ['status' => 'active']));
+
+        return redirect()->route('user.medications.manage')->with('success', 'Medication added successfully.');
+    })->name('medications.store');
+
+    // Edit form
+    Route::get('/medications/{medication}/edit', function (\App\Models\Medication $medication) {
+        if ($medication->user_id !== auth()->id()) abort(403);
+        return view('user.medications-form', compact('medication'));
+    })->name('medications.edit');
+
+    // Update medication
+    Route::patch('/medications/{medication}', function (\App\Models\Medication $medication) {
+        if ($medication->user_id !== auth()->id()) abort(403);
+
+        $data = request()->validate([
+            'name'          => ['required', 'string', 'max:150'],
+            'dosage_amount' => ['required', 'string', 'max:20'],
+            'dosage_type'   => ['required', 'in:Tablet,Capsule,Liquid (ml),Injection,Patch,Drops,Other'],
+            'times'         => ['required', 'array', 'min:1'],
+            'times.*'       => ['required', 'string'],
+            'days'          => ['required', 'array', 'min:1'],
+            'days.*'        => ['required', 'in:Sun,Mon,Tue,Wed,Thur,Fri,Sat'],
+        ]);
+
+        $medication->update($data);
+        return redirect()->route('user.medications.manage')->with('success', 'Medication updated.');
+    })->name('medications.update');
+
+    // Delete (stop) medication
+    Route::delete('/medications/{medication}', function (\App\Models\Medication $medication) {
+        if ($medication->user_id !== auth()->id()) abort(403);
+        $medication->update(['status' => 'inactive']);
+        return redirect()->route('user.medications.manage')->with('success', 'Medication stopped.');
+    })->name('medications.destroy');
+
     // Appointments List
     Route::get('/appointments', function () {
         $allAppointments = auth()->user()->appointments()
@@ -290,6 +349,44 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         return view('user.appointments', compact('today', 'tomorrow', 'upcoming', 'past'));
     })->name('appointments');
 
+    // Available dates for a provider (AJAX)
+    Route::get('/appointments/available-dates', function () {
+        $providerId = request('provider_id');
+
+        if (! $providerId) {
+            return response()->json(['dates' => []]);
+        }
+
+        $provider = auth()->user()->healthcareProviders()->find($providerId);
+        if (! $provider) {
+            return response()->json(['dates' => []]);
+        }
+
+        $dates = $provider->nextAvailableDates();
+
+        return response()->json(['dates' => $dates]);
+    })->name('appointments.available-dates');
+
+    // Available times for a provider on a given date (AJAX)
+    Route::get('/appointments/available-times', function () {
+        $providerId = request('provider_id');
+        $date       = request('date');
+
+        if (! $providerId || ! $date) {
+            return response()->json(['times' => []]);
+        }
+
+        $provider = auth()->user()->healthcareProviders()->find($providerId);
+        if (! $provider) {
+            return response()->json(['times' => []]);
+        }
+
+        $carbon = \Carbon\Carbon::parse($date);
+        $times  = $provider->availableTimesFor($carbon)->all();
+
+        return response()->json(['times' => $times]);
+    })->name('appointments.available-times');
+
     // Book Appointment – show booking form
     Route::get('/appointments/book', function () {
         $providers = auth()->user()->healthcareProviders()->get();
@@ -307,6 +404,22 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
 
         // Ensure the provider belongs to this user
         $provider = auth()->user()->healthcareProviders()->findOrFail($data['provider_id']);
+
+        // Server-side: confirm the requested time is still available (race-condition guard)
+        $carbon          = \Carbon\Carbon::parse($data['date']);
+        $availableTimes  = $provider->availableTimesFor($carbon);
+
+        // Normalise submitted time to the same format availableTimesFor() returns
+        $normalise = fn (string $t): string =>
+            \Carbon\Carbon::createFromFormat('g:i A', trim($t))->format('g:i A');
+
+        if (! $availableTimes->contains($normalise($data['time']))) {
+            $error = 'That time is no longer available. Please choose another slot.';
+            if (request()->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $error], 422);
+            }
+            return back()->withErrors(['time' => $error])->withInput();
+        }
 
         $appointment = \App\Models\Appointment::create([
             'user_id'     => auth()->id(),
@@ -336,6 +449,18 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
 
         return redirect()->route('user.appointments');
     })->name('appointments.show');
+
+    // Cancel appointment (AJAX)
+    Route::post('/appointments/{appointment}/cancel', function (\App\Models\Appointment $appointment) {
+        if ($appointment->user_id !== auth()->id()) abort(403);
+
+        $appointment->update(['status' => 'cancelled']);
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
+        return back()->with('success', 'Appointment cancelled.');
+    })->name('appointments.cancel');
 
     // Medical Records
     Route::get('/records', function () {
@@ -368,10 +493,68 @@ Route::middleware(['auth', 'verified', 'role.user'])->prefix('user')->name('user
         return view('user.more', compact('records'));
     })->name('more');
 
-    // Placeholder pages for More Hub
+    // Care Network → redirects to providers list
     Route::get('/care-network', function () {
-        return view('user.care-network');
+        return redirect()->route('user.providers');
     })->name('care-network');
+
+    // ── Healthcare Providers (user-managed) ─────────────────────
+
+    // List providers
+    Route::get('/providers', function () {
+        $providers = auth()->user()->healthcareProviders()->orderBy('name')->get();
+        return view('user.providers', compact('providers'));
+    })->name('providers');
+
+    // Store new provider
+    Route::post('/providers', function () {
+        $data = request()->validate([
+            'name'      => ['required', 'string', 'max:100'],
+            'specialty' => ['required', 'string', 'max:100'],
+            'location'  => ['nullable', 'string', 'max:200'],
+        ]);
+
+        auth()->user()->healthcareProviders()->create($data);
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
+
+        return back()->with('success', 'Provider added successfully.');
+    })->name('providers.store');
+
+    // Edit form
+    Route::get('/providers/{provider}/edit', function (\App\Models\HealthcareProvider $provider) {
+        if ($provider->user_id !== auth()->id()) abort(403);
+        return view('user.providers-edit', compact('provider'));
+    })->name('providers.edit');
+
+    // Update provider
+    Route::patch('/providers/{provider}', function (\App\Models\HealthcareProvider $provider) {
+        if ($provider->user_id !== auth()->id()) abort(403);
+
+        $data = request()->validate([
+            'name'      => ['required', 'string', 'max:100'],
+            'specialty' => ['required', 'string', 'max:100'],
+            'location'  => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $provider->update($data);
+
+        return redirect()->route('user.providers')->with('success', 'Provider updated successfully.');
+    })->name('providers.update');
+
+    // Delete provider
+    Route::delete('/providers/{provider}', function (\App\Models\HealthcareProvider $provider) {
+        if ($provider->user_id !== auth()->id()) abort(403);
+        $provider->delete();
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
+
+        return back()->with('success', 'Provider removed.');
+    })->name('providers.destroy');
 
     Route::get('/preferences/accessibility', function () {
         return view('user.accessibility');
