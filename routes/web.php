@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StruggleEventController;
+use App\Http\Controllers\StudyExportController;
+use App\Http\Controllers\StudyJoinController;
 use App\Http\Controllers\StudySessionController;
 use App\Http\Controllers\TaskEventController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,12 @@ Route::middleware('auth')->prefix('study')->name('study.')->group(function () {
     Route::get('/status', [StudySessionController::class, 'status'])->name('status');
 });
 
+
+// ── Participant entry link and researcher export (protected by secret keys, see config/accessibility.php) ──
+Route::get('/join/{code}', [StudyJoinController::class, 'show'])->name('study.join');
+Route::post('/join/{code}', [StudyJoinController::class, 'start'])->name('study.join.start');
+Route::get('/study/export', [StudyExportController::class, 'index'])->name('study.export');
+Route::get('/study/export/{file}', [StudyExportController::class, 'download'])->name('study.export.file');
 
 // ── Public ───────────────────────────────────────────────────
 

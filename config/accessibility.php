@@ -31,6 +31,20 @@ return [
     'study_control_enabled' => env('STUDY_CONTROL_ENABLED', true),
 
     /*
+    | Participant entry link (/join/P03-adaptive?key=...) and CSV download (/study/export?key=...)
+    |
+    | study_join_enabled - switch the participant link on or off
+    | study_access_key   - secret that every participant link must carry (?key=...). On the live
+    |                      site the link stays off until this is set.
+    | study_admin_key    - secret for /study/export. The download stays off until this is set.
+    | study_demo_email   - the demo account participants are signed in as
+    */
+    'study_join_enabled' => env('STUDY_JOIN_ENABLED', true),
+    'study_access_key'   => env('STUDY_ACCESS_KEY'),
+    'study_admin_key'    => env('STUDY_ADMIN_KEY'),
+    'study_demo_email'   => env('STUDY_DEMO_EMAIL', 'user@careease.com'),
+
+    /*
     |--------------------------------------------------------------------------
     | Struggle Detection Thresholds
     |--------------------------------------------------------------------------
