@@ -12,15 +12,21 @@
              thresholds: {
                  errorThreshold:   {{ $struggleThresholds['error_threshold'] ?? 2 }},
                  idleTimeoutMs:    {{ $struggleThresholds['idle_timeout_ms'] ?? 15000 }},
-                 backNavThreshold: {{ $struggleThresholds['back_nav_threshold'] ?? 3 }}
+                 backNavThreshold: {{ $struggleThresholds['back_nav_threshold'] ?? 3 }},
+                 deadTapThreshold: {{ $struggleThresholds['dead_tap_threshold'] ?? 3 }},
+                 deadTapWindowMs:  {{ $struggleThresholds['dead_tap_window_ms'] ?? 10000 }},
+                 rapidTapCount:    {{ $struggleThresholds['rapid_tap_count'] ?? 3 }},
+                 rapidTapWindowMs: {{ $struggleThresholds['rapid_tap_window_ms'] ?? 1500 }},
+                 rapidTapRadiusPx: {{ $struggleThresholds['rapid_tap_radius_px'] ?? 40 }}
              }
          })"
          @medication-error.window="onError()"
+         @task-completed.window="onTaskComplete()"
          class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full pt-8">
         
         <div class="mb-8 flex flex-col gap-4">
-            <a href="{{ route('user.dashboard') }}" class="text-slate-400 font-bold text-sm flex items-center gap-1.5 w-max hover:text-slate-800 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4">
+            <a href="{{ route('user.dashboard') }}" class="inline-flex items-center gap-2 min-h-12 px-4 -ml-4 rounded-xl text-slate-700 font-bold text-lg hover:bg-slate-100 hover:text-slate-900 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-5 h-5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                 </svg>
                 Back
@@ -38,6 +44,7 @@
                 
                 checkCompletion() {
                     if(this.completed >= this.total) {
+                        if (this.total > 0) this.$dispatch('task-completed');
                         setTimeout(() => { this.sessionComplete = true; }, 2000);
                     }
                 }
@@ -78,5 +85,5 @@
         
     </div>
 
-    <x-bottom-nav role="user" active="home" />
+    <x-bottom-nav role="user" active="meds" />
 </x-app-layout>

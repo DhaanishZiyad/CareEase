@@ -9,6 +9,8 @@ class StruggleEvent extends Model
 {
     protected $fillable = [
         'user_id',
+        'participant_code',
+        'study_condition',
         'screen',
         'event_type',
         'trigger_value',

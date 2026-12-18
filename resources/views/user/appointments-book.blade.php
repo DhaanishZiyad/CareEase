@@ -8,10 +8,16 @@
              thresholds: {
                  errorThreshold:   {{ $struggleThresholds['error_threshold'] ?? 2 }},
                  idleTimeoutMs:    {{ $struggleThresholds['idle_timeout_ms'] ?? 15000 }},
-                 backNavThreshold: {{ $struggleThresholds['back_nav_threshold'] ?? 3 }}
+                 backNavThreshold: {{ $struggleThresholds['back_nav_threshold'] ?? 3 }},
+                 deadTapThreshold: {{ $struggleThresholds['dead_tap_threshold'] ?? 3 }},
+                 deadTapWindowMs:  {{ $struggleThresholds['dead_tap_window_ms'] ?? 10000 }},
+                 rapidTapCount:    {{ $struggleThresholds['rapid_tap_count'] ?? 3 }},
+                 rapidTapWindowMs: {{ $struggleThresholds['rapid_tap_window_ms'] ?? 1500 }},
+                 rapidTapRadiusPx: {{ $struggleThresholds['rapid_tap_radius_px'] ?? 40 }}
              }
          })"
-         @appointment-error.window="onError()">
+         @appointment-error.window="onError()"
+         @task-completed.window="onTaskComplete()">
 
     <div class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full"
          x-data="{
@@ -108,6 +114,7 @@
                      this.loading = false;
                      if (data.success) {
                          this.success = true;
+                         this.$dispatch('task-completed');
                      } else {
                          this.error = data.message || 'Failed to book appointment.';
                          this.$dispatch('appointment-error');
@@ -129,7 +136,7 @@
                 <div class="flex flex-col gap-3">
                     @forelse($providers as $provider)
                         <label class="cursor-pointer" @click="selectedProvider = {{ $provider->id }}; selectedProviderName = '{{ addslashes($provider->name) }}'; selectedProviderSpecialty = '{{ addslashes($provider->specialty) }}'; step = 2; fetchDates()">
-                            <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex items-center gap-5 transition-all hover:border-blue-300"
+                            <div data-next-action class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex items-center gap-5 transition-all hover:border-blue-300"
                                  :class="selectedProvider === {{ $provider->id }} ? 'border-[#3063E6] bg-[#F0F4FC]' : ''">
                                 <div class="w-14 h-14 bg-[#EAF7ED] text-[#1FA84A] rounded-full flex items-center justify-center flex-shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
@@ -140,10 +147,10 @@
                                     <h4 class="text-slate-900 font-bold text-xl">{{ $provider->name }}</h4>
                                     <p class="text-slate-600 text-base font-medium">{{ $provider->specialty }}</p>
                                     @if($provider->location)
-                                        <p class="text-slate-400 text-sm mt-1">📍 {{ $provider->location }}</p>
+                                        <p class="text-slate-500 text-sm mt-1">📍 {{ $provider->location }}</p>
                                     @endif
                                 </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-500">
                                   <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                                 </svg>
                             </div>
@@ -187,7 +194,7 @@
                     <p class="text-slate-500 text-sm font-medium mb-0.5">Booking with</p>
                     <p class="text-slate-900 font-bold text-lg leading-none">
                         <span x-text="selectedProviderName"></span> 
-                        <span class="text-slate-400 font-medium mx-1">&middot;</span> 
+                        <span class="text-slate-500 font-medium mx-1">&middot;</span> 
                         <span x-text="selectedProviderSpecialty" class="text-slate-600 font-medium text-base"></span>
                     </p>
                 </div>
@@ -201,7 +208,7 @@
 
                 {{-- Loading Dates --}}
                 <div x-show="datesLoading" style="display:none;" class="bg-slate-50 rounded-2xl p-6 text-center border-2 border-slate-100">
-                    <div class="flex items-center justify-center gap-2 text-slate-400">
+                    <div class="flex items-center justify-center gap-2 text-slate-500">
                         <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -224,6 +231,7 @@
                      class="grid grid-cols-2 gap-3">
                     <template x-for="dateObj in dates" :key="dateObj.date">
                         <button type="button"
+                                :data-next-action="!selectedDate"
                                 @click="selectedDate = dateObj.date; fetchTimes()"
                                 :class="selectedDate === dateObj.date
                                     ? 'bg-[#3063E6] border-[#3063E6] text-white shadow-lg shadow-blue-200'
@@ -241,12 +249,12 @@
 
                 {{-- Waiting for date --}}
                 <div x-show="!selectedDate" class="bg-slate-50 rounded-2xl p-6 text-center border-2 border-dashed border-slate-200">
-                    <p class="text-slate-400 font-medium text-base">Choose a date above to see available times.</p>
+                    <p class="text-slate-500 font-medium text-base">Choose a date above to see available times.</p>
                 </div>
 
                 {{-- Loading --}}
                 <div x-show="selectedDate && timesLoading" style="display:none;" class="bg-slate-50 rounded-2xl p-6 text-center border-2 border-slate-100">
-                    <div class="flex items-center justify-center gap-2 text-slate-400">
+                    <div class="flex items-center justify-center gap-2 text-slate-500">
                         <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -269,6 +277,7 @@
                      class="grid grid-cols-3 gap-3">
                     <template x-for="time in times" :key="time">
                         <button type="button"
+                                :data-next-action="!selectedTime"
                                 @click="selectedTime = time"
                                 :class="selectedTime === time
                                     ? 'bg-[#3063E6] border-[#3063E6] text-white shadow-lg shadow-blue-200'
@@ -283,7 +292,7 @@
             {{-- Optional Notes --}}
             <div class="mb-8">
                 <label class="block text-slate-700 font-medium text-base mb-2" for="appt-notes">
-                    Notes <span class="text-slate-400 font-normal">(optional)</span>
+                    Notes <span class="text-slate-500 font-normal">(optional)</span>
                 </label>
                 <textarea id="appt-notes" name="notes" rows="3"
                           placeholder="Any special requests or information for the doctor…"
@@ -295,10 +304,11 @@
 
             {{-- Submit --}}
             <button type="submit"
+                    :data-next-action="!!(selectedTime && !loading)"
                     :disabled="loading || !selectedTime"
                     class="w-full h-16 rounded-2xl font-bold text-xl shadow-[0_4px_14px_0_rgba(48,99,230,0.39)] flex items-center justify-center gap-3 transition"
                     :class="(loading || !selectedTime)
-                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                        ? 'bg-slate-200 text-slate-500 cursor-not-allowed shadow-none'
                         : 'bg-[#3063E6] hover:bg-blue-700 text-white'">
                 <span x-show="!loading">Confirm Booking</span>
                 <span x-show="loading" style="display: none;" class="flex items-center gap-2">

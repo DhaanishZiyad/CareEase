@@ -23,7 +23,10 @@ class AppServiceProvider extends ServiceProvider
         // Share adaptive accessibility config with every Blade view so any
         // template can check $adaptiveEnabled or read $struggleThresholds
         // without needing to pass them explicitly from each route closure.
-        View::share('adaptiveEnabled', config('accessibility.adaptive_mode_enabled', true));
+        // Resolved per render so the researcher's per-session condition applies.
+        View::composer('*', function ($view) {
+            $view->with('adaptiveEnabled', \App\Support\Study::adaptive());
+        });
         View::share('struggleThresholds', config('accessibility.thresholds', []));
     }
 }

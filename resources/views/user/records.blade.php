@@ -18,7 +18,7 @@
                             
                             <div class="flex flex-wrap items-center gap-2 mt-2">
                                 @if($record->category)
-                                    <span class="text-xs font-bold bg-blue-50 text-[#3063E6] px-2.5 py-1 rounded-md">{{ $record->category }}</span>
+                                    <span class="text-sm font-bold bg-blue-50 text-[#3063E6] px-2.5 py-1 rounded-md">{{ $record->category }}</span>
                                 @endif
                                 <span class="text-sm font-semibold text-slate-500">
                                     {{ $record->record_date ? $record->record_date->format('F Y') : $record->created_at->format('F Y') }}
@@ -29,7 +29,7 @@
                                 <p class="text-slate-600 text-base mt-3 leading-relaxed">{{ $record->description }}</p>
                             @endif
                         </div>
-                        <div class="hidden sm:flex text-slate-400 self-center">
+                        <div class="hidden sm:flex text-slate-500 self-center">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
                               <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
@@ -38,13 +38,13 @@
                 </a>
             @empty
                 <div class="bg-[#F1F5F9] border border-dashed border-slate-300 rounded-3xl p-8 text-center">
-                    <div class="w-16 h-16 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div class="w-16 h-16 bg-slate-200 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                         </svg>
                     </div>
                     <p class="text-slate-500 text-lg font-medium">No medical records available.</p>
-                    <p class="text-slate-400 text-sm mt-1">Your support person can upload records for you.</p>
+                    <p class="text-slate-500 text-sm mt-1">Your support person can upload records for you.</p>
                 </div>
             @endforelse
         </div>

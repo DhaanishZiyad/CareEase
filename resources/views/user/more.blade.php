@@ -7,7 +7,7 @@
         <div class="mb-8">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-slate-900 text-xl font-bold">Medical Records</h2>
-                <a href="{{ route('user.records') }}" class="text-[#3063E6] font-medium text-sm hover:underline">View All</a>
+                <a href="{{ route('user.records') }}" class="text-[#3063E6] font-bold text-base min-h-12 inline-flex items-center px-2 hover:underline">View All</a>
             </div>
 
             @if($records->count() > 0)
@@ -20,9 +20,9 @@
                                     
                                     <div class="flex flex-wrap items-center gap-2 mt-2">
                                         @if($record->category)
-                                            <span class="text-xs font-bold bg-blue-50 text-[#3063E6] px-2 py-0.5 rounded-md">{{ $record->category }}</span>
+                                            <span class="text-sm font-bold bg-blue-50 text-[#3063E6] px-2 py-0.5 rounded-md">{{ $record->category }}</span>
                                         @endif
-                                        <span class="text-xs font-semibold text-slate-500">
+                                        <span class="text-sm font-semibold text-slate-500">
                                             {{ $record->record_date ? $record->record_date->format('F Y') : $record->created_at->format('F Y') }}
                                         </span>
                                     </div>
@@ -31,7 +31,7 @@
                                         <p class="text-slate-600 text-sm mt-3 line-clamp-2 leading-relaxed">{{ $record->description }}</p>
                                     @endif
                                 </div>
-                                <div class="hidden sm:flex text-slate-400 self-center">
+                                <div class="hidden sm:flex text-slate-500 self-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
                                       <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                                     </svg>
@@ -60,11 +60,11 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-slate-900 font-bold text-base">My Healthcare Providers</p>
-                            <p class="text-slate-500 text-sm">Doctors &amp; clinics for appointments</p>
+                            <p class="text-slate-900 font-bold text-lg">My Healthcare Providers</p>
+                            <p class="text-slate-600 text-base">Doctors &amp; clinics for appointments</p>
                         </div>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-500">
                       <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
@@ -84,11 +84,11 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-slate-900 font-bold text-base">Accessibility</p>
-                            <p class="text-slate-500 text-sm">Text size, contrast, voice</p>
+                            <p class="text-slate-900 font-bold text-lg">Accessibility</p>
+                            <p class="text-slate-600 text-base">Text size and touch targets</p>
                         </div>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-500">
                       <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
@@ -103,11 +103,11 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-slate-900 font-bold text-base">App Settings</p>
-                            <p class="text-slate-500 text-sm">Notifications & preferences</p>
+                            <p class="text-slate-900 font-bold text-lg">App Settings</p>
+                            <p class="text-slate-600 text-base">Notifications & preferences</p>
                         </div>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-500">
                       <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
@@ -127,11 +127,11 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-slate-900 font-bold text-base">My Profile</p>
-                            <p class="text-slate-500 text-sm">{{ auth()->user()->name }}</p>
+                            <p class="text-slate-900 font-bold text-lg">My Profile</p>
+                            <p class="text-slate-600 text-base">{{ auth()->user()->name }}</p>
                         </div>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-500">
                       <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
@@ -143,7 +143,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit"
-                        class="w-full h-14 border-2 border-red-200 text-red-600 rounded-2xl font-normal text-lg flex items-center justify-center gap-2 hover:bg-red-50 transition">
+                        class="w-full h-14 border-2 border-red-200 text-red-700 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 hover:bg-red-50 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
                     </svg>

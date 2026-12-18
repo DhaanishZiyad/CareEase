@@ -11,6 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hosted behind Railway's HTTPS proxy: trust forwarded headers so generated URLs use https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role.user' => \App\Http\Middleware\EnsureUserRole::class,
             'role.support' => \App\Http\Middleware\EnsureSupportRole::class,

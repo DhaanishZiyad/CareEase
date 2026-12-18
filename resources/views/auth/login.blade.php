@@ -1,7 +1,7 @@
 <x-guest-layout>
     <!-- Back Button -->
     <div class="absolute top-6 left-6 md:top-10 md:left-10">
-        <a href="{{ route('home') }}" class="text-slate-800 hover:text-[#3063E6] transition">
+        <a href="{{ route('home') }}" aria-label="Back" class="text-slate-800 hover:text-[#3063E6] hover:bg-slate-100 transition inline-flex items-center justify-center w-12 h-12 rounded-full">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-7 h-7">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
             </svg>
@@ -28,7 +28,7 @@
                     Email Address
                 </label>
                 <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" 
-                    class="w-full px-5 py-4 rounded-full border-2 border-slate-300 bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-400">
+                    class="w-full px-5 py-4 rounded-full border-2 border-slate-300 bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-500">
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
@@ -42,10 +42,10 @@
                 </label>
                 <div class="relative">
                     <input id="password" type="password" name="password" required autocomplete="current-password" 
-                        class="w-full px-5 py-4 pr-12 rounded-full border-2 border-slate-300 bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-400">
+                        class="w-full px-5 py-4 pr-12 rounded-full border-2 border-slate-300 bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-500">
                     
                     <!-- Eye Icon for toggling visibility -->
-                    <button type="button" class="absolute inset-y-0 right-4 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none" onclick="togglePasswordVisibility()">
+                    <button type="button" class="absolute inset-y-0 right-1 px-4 flex items-center text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Show or hide password" onclick="togglePasswordVisibility()">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
@@ -66,13 +66,13 @@
             <!-- Buttons -->
             <div class="flex flex-col gap-4 mt-8">
                 <!-- Login Button -->
-                <button type="submit" class="w-full block bg-[#3063E6] text-white text-center py-4 rounded-full font-normal text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                <button type="submit" class="w-full block bg-[#3063E6] text-white text-center py-4 rounded-full font-semibold text-lg shadow hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                     Login
                 </button>
                 
                 <!-- Forgot Password Button -->
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="w-full block bg-transparent border-2 border-[#3063E6] text-[#3063E6] text-center py-4 rounded-full font-normal text-lg hover:bg-blue-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
+                    <a href="{{ route('password.request') }}" class="w-full block bg-transparent border-2 border-[#3063E6] text-[#3063E6] text-center py-4 rounded-full font-semibold text-lg hover:bg-blue-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3063E6] focus:ring-offset-2 focus:ring-offset-[#FAFAFA]">
                         Forgot Password?
                     </a>
                 @endif

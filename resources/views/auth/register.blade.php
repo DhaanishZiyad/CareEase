@@ -27,7 +27,7 @@
                         Full Name
                     </label>
                     <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
-                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-400"
+                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-500"
                         placeholder="Enter your full name">
                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
                 </div>
@@ -41,7 +41,7 @@
                         Email
                     </label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username"
-                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-400"
+                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-500"
                         placeholder="Enter your email">
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
                 </div>
@@ -55,7 +55,7 @@
                         Password
                     </label>
                     <input id="password" type="password" name="password" required autocomplete="new-password"
-                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-400"
+                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-500"
                         placeholder="Create a password">
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
@@ -69,7 +69,7 @@
                         Confirm Password
                     </label>
                     <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
-                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-400"
+                        class="w-full px-5 py-4 rounded-full border-2 border-[#3063E6] bg-transparent focus:ring-0 focus:border-[#3063E6] text-slate-900 shadow-sm transition placeholder-slate-500"
                         placeholder="Confirm your password">
                     <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 </div>

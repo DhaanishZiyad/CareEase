@@ -3,8 +3,8 @@
 
     <div class="p-6 pb-32 sm:pb-6 md:p-10 lg:px-16 max-w-2xl mx-auto w-full pt-8">
         <div class="mb-8">
-            <a href="{{ url()->previous() == route('user.more') ? route('user.more') : route('user.records') }}" class="text-slate-400 font-bold text-sm flex items-center gap-1.5 w-max hover:text-slate-800 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4">
+            <a href="{{ url()->previous() == route('user.more') ? route('user.more') : route('user.records') }}" class="inline-flex items-center gap-2 min-h-12 px-4 -ml-4 rounded-xl text-slate-700 font-bold text-lg hover:bg-slate-100 hover:text-slate-900 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-5 h-5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                 </svg>
                 Back
@@ -30,19 +30,19 @@
 
             <div class="flex flex-col gap-5 mb-8">
                 <div>
-                    <h4 class="text-slate-400 font-bold text-sm tracking-wider uppercase mb-1">Category</h4>
+                    <h4 class="text-slate-500 font-bold text-sm tracking-wider uppercase mb-1">Category</h4>
                     <p class="text-slate-900 font-medium text-lg">{{ $record->category ?? 'General Record' }}</p>
                 </div>
 
                 @if($record->description)
                 <div>
-                    <h4 class="text-slate-400 font-bold text-sm tracking-wider uppercase mb-1">Description</h4>
+                    <h4 class="text-slate-500 font-bold text-sm tracking-wider uppercase mb-1">Description</h4>
                     <p class="text-slate-900 font-medium text-lg leading-relaxed">{{ $record->description }}</p>
                 </div>
                 @endif
                 
                 <div>
-                    <h4 class="text-slate-400 font-bold text-sm tracking-wider uppercase mb-1">Uploaded By</h4>
+                    <h4 class="text-slate-500 font-bold text-sm tracking-wider uppercase mb-1">Uploaded By</h4>
                     <p class="text-slate-900 font-medium text-lg">{{ $record->uploader->name ?? 'System' }}</p>
                 </div>
             </div>

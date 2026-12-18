@@ -15,9 +15,9 @@
             title: 'Cancel Appointment?',
             message: 'Cancel this appointment with ' + providerName + ' on ' + date + ' at ' + time + '?\n\nThis can\'t be undone.',
             type: 'warning',
-            confirmText: 'No, Keep It',
-            cancelText: 'Yes, Cancel Appointment',
-            onCancel: () => {
+            confirmText: 'Yes, Cancel Appointment',
+            cancelText: 'No, Keep It',
+            onConfirm: () => {
                 fetch('/user/appointments/' + id + '/cancel', {
                     method: 'POST',
                     headers: {
@@ -32,7 +32,7 @@
     }
 }" class="{{ $bgColor }} {{ $borderClass }} {{ $opacityClass }} rounded-2xl shadow-sm overflow-hidden mb-4">
     {{-- Collapsed Row --}}
-    <div @click="expanded = !expanded" class="p-5 flex items-center justify-between gap-5 cursor-pointer hover:bg-slate-100/50 transition-colors">
+    <div data-tap-target @click="expanded = !expanded" class="p-5 flex items-center justify-between gap-5 cursor-pointer hover:bg-slate-100/50 transition-colors">
         <div class="flex items-center gap-4">
             <div class="w-14 h-14 bg-white border border-slate-200 text-slate-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
@@ -61,7 +61,7 @@
             @endif
             
             {{-- Expand/Collapse Indicator --}}
-            <div class="text-slate-400 bg-white p-2 rounded-full shadow-sm border border-slate-200">
+            <div class="text-slate-500 bg-white p-2 rounded-full shadow-sm border border-slate-200">
                 <svg x-show="!expanded" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                 </svg>
@@ -103,7 +103,7 @@
             <div class="mt-4 pt-4 border-t border-slate-200">
                 <button type="button" 
                         @click.stop="cancelAppointment({{ $appointment->id }}, '{{ addslashes($appointment->provider->name ?? '') }}', '{{ addslashes($appointment->relative_date) }}', '{{ addslashes($appointment->time) }}')"
-                        class="text-red-600 hover:text-red-800 font-medium text-base underline decoration-red-200 underline-offset-4 hover:decoration-red-400 transition-colors">
+                        class="w-full sm:w-auto inline-flex items-center justify-center min-h-12 px-5 rounded-xl border-2 border-red-300 text-red-700 hover:bg-red-50 font-bold text-base transition-colors">
                     Cancel Appointment
                 </button>
             </div>

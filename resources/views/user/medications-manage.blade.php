@@ -29,7 +29,7 @@
                         <div class="flex items-center gap-2 mb-1">
                             <h3 class="text-slate-900 font-bold text-xl">{{ $med->name }}</h3>
                             @if($med->status !== 'active')
-                                <span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Stopped</span>
+                                <span class="text-sm font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Stopped</span>
                             @endif
                         </div>
                         <p class="text-slate-600 font-medium text-base">{{ $med->dosage_amount }} {{ $med->dosage_type }}</p>
@@ -47,7 +47,7 @@
                         @if($med->days && count($med->days))
                             <div class="flex flex-wrap gap-1 mt-2">
                                 @foreach(['Sun','Mon','Tue','Wed','Thur','Fri','Sat'] as $day)
-                                    <span class="text-xs font-bold px-2 py-1 rounded-lg {{ in_array($day, $med->days) ? 'bg-[#3063E6] text-white' : 'bg-slate-100 text-slate-400' }}">
+                                    <span class="text-sm font-bold px-2 py-1 rounded-lg {{ in_array($day, $med->days) ? 'bg-[#3063E6] text-white' : 'bg-slate-100 text-slate-500' }}">
                                         {{ $day }}
                                     </span>
                                 @endforeach
@@ -90,7 +90,7 @@
             </div>
         @empty
             <div class="flex flex-col items-center justify-center text-center py-16">
-                <div class="w-20 h-20 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-100">
+                <div class="w-20 h-20 bg-slate-50 text-slate-500 rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-100">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-10 h-10">
                         <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="m8.5 8.5 7 7" stroke-linecap="round" stroke-linejoin="round"/>

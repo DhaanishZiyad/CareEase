@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Clear keyboard focus ring for every interactive element */
+:focus-visible {
+    outline: 3px solid #1D4ED8;
+    outline-offset: 2px;
+}

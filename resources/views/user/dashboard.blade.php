@@ -9,7 +9,7 @@
         
         <div id="dashboard-activity" class="w-full">
             @if($nextActivity)
-                <h3 class="text-slate-400 font-bold uppercase tracking-widest text-sm mb-8 text-center">What's Next</h3>
+                <h3 class="text-slate-500 font-bold uppercase tracking-widest text-sm mb-8 text-center">What's Next</h3>
                 
                 <!-- THE FOCAL POINT -->
                 @if($nextActivity['type'] === 'timeSlot')
@@ -37,7 +37,7 @@
                                 @elseif($diffMins <= $gracePeriod)
                                     <span class="text-[#3063E6]">Due Now</span>
                                 @else
-                                    <span class="text-amber-500">Overdue by {{ $carbon->diffForHumans(now(), true) }}</span>
+                                    <span class="text-amber-700">Overdue by {{ $carbon->diffForHumans(now(), true) }}</span>
                                 @endif
                             </div>
                         </div>
@@ -54,7 +54,7 @@
                                         <div class="w-3 h-3 rounded-full bg-[#3063E6]"></div>
                                         <span class="text-slate-800 font-bold text-xl">{{ $medItem['medication']->name }}</span>
                                     </div>
-                                    <span class="text-slate-500 font-bold text-sm whitespace-nowrap ml-4">
+                                    <span class="text-slate-600 font-bold text-base whitespace-nowrap ml-4">
                                         {{ $medItem['medication']->dosage_amount }} {{ strtolower($medItem['medication']->dosage_type) }}
                                     </span>
                                 </div>
@@ -62,13 +62,13 @@
 
                             @if($remainingCount > 0)
                                 <div class="w-full max-w-sm flex justify-center py-2">
-                                    <span class="text-slate-400 font-bold text-sm bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100 shadow-sm">+ {{ $remainingCount }} more</span>
+                                    <span class="text-slate-500 font-bold text-sm bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100 shadow-sm">+ {{ $remainingCount }} more</span>
                                 </div>
                             @endif
                         </div>
                         
                         <!-- Action Button -->
-                        <div class="mt-4 w-full max-w-sm sticky bottom-24 z-20 pb-4">
+                        <div class="mt-4 w-full max-w-sm sticky bottom-28 z-20 pb-4">
                             <a href="{{ route('user.medications.timeslot', ['time' => $nextActivity['time']]) }}" 
                                class="w-full py-5 rounded-2xl font-bold text-xl transition shadow-xl shadow-blue-300/50 flex items-center justify-center bg-[#3063E6] hover:bg-blue-700 text-white">
                                 View Details
@@ -108,7 +108,7 @@
                                         In {{ $nextActivity['carbon']->diffForHumans(null, true) }}
                                     </span>
                                 @else
-                                    <span class="text-rose-600 bg-rose-50 px-4 py-1.5 rounded-full border border-rose-100 shadow-sm">
+                                    <span class="text-rose-700 bg-rose-50 px-4 py-1.5 rounded-full border border-rose-100 shadow-sm">
                                         Missed Appointment
                                     </span>
                                 @endif
@@ -127,7 +127,7 @@
                                     </svg>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Where</span>
+                                    <span class="text-slate-500 font-bold text-sm uppercase tracking-widest">Where</span>
                                     <span class="text-slate-800 font-bold text-lg leading-tight">{{ $nextActivity['appointment']->provider->location ?? 'Clinic' }}</span>
                                 </div>
                             </div>
@@ -140,7 +140,7 @@
                                     </svg>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Why</span>
+                                    <span class="text-slate-500 font-bold text-sm uppercase tracking-widest">Why</span>
                                     <span class="text-slate-700 font-medium text-base leading-tight">{{ $nextActivity['appointment']->notes ?? 'Scheduled Visit' }}</span>
                                 </div>
                             </div>
@@ -148,7 +148,7 @@
                         </div>
                         
                         <!-- Action Button -->
-                        <div class="mt-4 w-full max-w-sm sticky bottom-24 z-20 pb-4">
+                        <div class="mt-4 w-full max-w-sm sticky bottom-28 z-20 pb-4">
                             <a href="{{ route('user.appointments.show', $nextActivity['appointment']->id) }}" 
                                class="w-full py-5 rounded-2xl font-bold text-xl transition shadow-xl shadow-blue-300/50 flex items-center justify-center bg-[#3063E6] hover:bg-blue-700 text-white">
                                 View Details
@@ -160,18 +160,18 @@
                 <!-- THE HORIZON (Secondary Context) -->
                 @if(isset($subsequentEvents) && $subsequentEvents->count() > 0)
                     <div class="mt-14 w-full max-w-sm animate-fade-in-up" style="animation-delay: 0.15s; animation-fill-mode: both;">
-                        <h4 class="text-slate-400 font-bold uppercase tracking-widest text-[11px] mb-3 text-center">Coming Up Later</h4>
+                        <h4 class="text-slate-500 font-bold uppercase tracking-widest text-sm mb-3 text-center">Coming Up Later</h4>
                         <div class="flex flex-col gap-2.5">
                             @foreach($subsequentEvents as $event)
                                 @if($event['type'] === 'timeSlot')
                                     <a href="{{ route('user.medications') }}" class="bg-slate-50/80 hover:bg-slate-100 transition px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm border border-slate-100">
                                         <div class="flex items-center gap-3">
                                             <div class="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
-                                            <span class="text-slate-600 font-bold text-sm">
+                                            <span class="text-slate-700 font-bold text-base">
                                                 {{ count($event['meds']) }} {{ count($event['meds']) === 1 ? 'Medication' : 'Medications' }}
                                             </span>
                                         </div>
-                                        <span class="text-slate-400 font-bold text-xs">
+                                        <span class="text-slate-500 font-bold text-sm">
                                             {{ isset($event['isTomorrow']) && $event['isTomorrow'] ? 'Tomorrow ' : '' }}{{ $event['time'] }}
                                         </span>
                                     </a>
@@ -179,9 +179,9 @@
                                     <a href="{{ route('user.appointments.show', $event['appointment']->id) }}" class="bg-slate-50/80 hover:bg-slate-100 transition px-5 py-3.5 rounded-2xl flex items-center justify-between shadow-sm border border-slate-100">
                                         <div class="flex items-center gap-3">
                                             <div class="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
-                                            <span class="text-slate-600 font-bold text-sm">{{ $event['appointment']->provider->name ?? 'Appointment' }}</span>
+                                            <span class="text-slate-700 font-bold text-base">{{ $event['appointment']->provider->name ?? 'Appointment' }}</span>
                                         </div>
-                                        <span class="text-slate-400 font-bold text-xs">
+                                        <span class="text-slate-500 font-bold text-sm">
                                             {{ $event['carbon']->isToday() ? '' : ($event['carbon']->isTomorrow() ? 'Tomorrow ' : $event['carbon']->format('M j ')) }}
                                             {{ \Carbon\Carbon::parse($event['appointment']->time)->format('g:i A') }}
                                         </span>
@@ -201,7 +201,7 @@
                     </div>
                     <h3 class="text-slate-900 text-5xl font-extrabold mb-4 tracking-tight">You're all set!</h3>
                     <p class="text-slate-500 font-medium text-xl max-w-sm">No medications or appointments are due right now.</p>
-                    <p class="text-slate-400 font-medium text-lg mt-3 max-w-sm">We'll let you know when it's time for your next reminder.</p>
+                    <p class="text-slate-500 font-medium text-lg mt-3 max-w-sm">We'll let you know when it's time for your next reminder.</p>
                 </div>
             @endif
         </div>

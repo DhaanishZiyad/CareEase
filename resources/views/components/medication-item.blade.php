@@ -25,7 +25,7 @@
          class="transition-all duration-300 overflow-hidden"
          :class="expanded ? 'bg-[#F0F4FC] shadow-sm my-4 rounded-2xl border-2 border-blue-100' : 'border-b border-slate-300 rounded-none'">
         
-        <div @click="expanded = !expanded" 
+        <div data-tap-target @click="expanded = !expanded" 
              class="flex items-center justify-between cursor-pointer transition p-4 md:p-5"
              :class="expanded ? '' : 'hover:bg-slate-50'">
             <div class="flex items-center gap-4">
@@ -86,7 +86,7 @@
                         {{ $displayTime }}
                     @endif
                 </p>
-                <p x-show="error" x-text="error" class="text-red-600 text-sm font-medium mt-1" style="display: none;"></p>
+                <p x-show="error" x-text="error" class="text-red-700 text-base font-medium mt-1" style="display: none;"></p>
             </div>
         </div>
         
@@ -142,6 +142,7 @@
                 <button type="submit" 
                         class="w-full px-6 py-3.5 rounded-xl font-bold text-lg transition-all shadow-sm flex items-center justify-center relative overflow-hidden"
                         :class="status !== '' || loading ? 'bg-slate-100 text-slate-500 cursor-not-allowed shadow-none border border-slate-200' : 'bg-[#3063E6] hover:bg-blue-700 text-white'"
+                        :data-next-action="status === '' && !loading"
                         :disabled="status !== '' || loading">
                     
                     <!-- Normal State -->
@@ -215,8 +216,8 @@
                       " 
                       class="w-full mt-2">
                     <button type="submit" 
-                            class="w-full px-6 py-2.5 rounded-xl font-medium text-base transition-all shadow-sm border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-400"
-                            :class="status !== '' || loading ? 'border-slate-200 text-slate-400 cursor-not-allowed shadow-none' : ''"
+                            class="w-full px-6 py-3.5 rounded-xl font-bold text-lg transition-all shadow-sm border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-400"
+                            :class="status !== '' || loading ? 'border-slate-200 text-slate-500 cursor-not-allowed shadow-none' : ''"
                             :disabled="status !== '' || loading">
                         Skip Dose
                     </button>

@@ -35,7 +35,7 @@
                     <div class="flex justify-between items-center relative z-10">
                         <h3 class="text-slate-900 text-2xl font-extrabold tracking-tight">{{ $time }}</h3>
                         @if($allTaken)
-                            <span class="bg-green-100 text-green-700 font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full flex items-center gap-1">
+                            <span class="bg-green-100 text-green-700 font-bold text-sm uppercase tracking-widest px-3 py-1 rounded-full flex items-center gap-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-3 h-3">
                                   <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                                 </svg>
@@ -56,7 +56,7 @@
                             <div class="flex items-center gap-3">
                                 <div class="w-2.5 h-2.5 rounded-full {{ $isTaken ? 'bg-green-500' : 'bg-slate-300' }}"></div>
                                 <span class="text-slate-700 font-bold text-lg {{ $isTaken ? 'line-through opacity-60' : '' }}">
-                                    {{ $med['medication']->name }} <span class="text-slate-400 font-medium text-sm ml-1">{{ $med['medication']->dosage_amount }} {{ strtolower($med['medication']->dosage_type) }}</span>
+                                    {{ $med['medication']->name }} <span class="text-slate-500 font-medium text-base ml-1">{{ $med['medication']->dosage_amount }} {{ strtolower($med['medication']->dosage_type) }}</span>
                                 </span>
                             </div>
                         @endforeach
@@ -64,7 +64,7 @@
                         @if($remainingCount > 0)
                             <div class="flex items-center gap-3 mt-1">
                                 <div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>
-                                <span class="text-slate-400 font-bold text-sm bg-slate-50 px-3 py-1 rounded-full border border-slate-100 shadow-sm">+ {{ $remainingCount }} more</span>
+                                <span class="text-slate-500 font-bold text-sm bg-slate-50 px-3 py-1 rounded-full border border-slate-100 shadow-sm">+ {{ $remainingCount }} more</span>
                             </div>
                         @endif
                     </div>

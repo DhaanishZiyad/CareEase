@@ -17,7 +17,7 @@
                            value="{{ old('name', $provider->name) }}" required autofocus
                            class="w-full px-4 py-3.5 rounded-xl border-2 {{ $errors->has('name') ? 'border-red-400' : 'border-slate-200' }} text-slate-900 text-base focus:outline-none focus:border-[#3063E6] transition bg-white">
                     @error('name')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        <p class="text-red-700 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -29,13 +29,13 @@
                            value="{{ old('specialty', $provider->specialty) }}" required
                            class="w-full px-4 py-3.5 rounded-xl border-2 {{ $errors->has('specialty') ? 'border-red-400' : 'border-slate-200' }} text-slate-900 text-base focus:outline-none focus:border-[#3063E6] transition bg-white">
                     @error('specialty')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        <p class="text-red-700 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
                     <label for="edit-location" class="block text-slate-700 font-medium text-sm mb-1.5">
-                        Location <span class="text-slate-400 font-normal">(optional)</span>
+                        Location <span class="text-slate-500 font-normal">(optional)</span>
                     </label>
                     <input type="text" id="edit-location" name="location"
                            value="{{ old('location', $provider->location) }}"

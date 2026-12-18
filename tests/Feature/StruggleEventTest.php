@@ -59,7 +59,7 @@ class StruggleEventTest extends TestCase
     {
         $user = User::factory()->create();
 
-        foreach (['repeated_error', 'idle_timeout', 'back_navigation'] as $type) {
+        foreach (['repeated_error', 'idle_timeout', 'back_navigation', 'dead_taps', 'rapid_taps'] as $type) {
             $this->actingAs($user)->postJson(self::ENDPOINT, [
                 'screen'        => 'medications.timeslot',
                 'event_type'    => $type,
@@ -67,7 +67,37 @@ class StruggleEventTest extends TestCase
             ])->assertStatus(201);
         }
 
-        $this->assertSame(3, StruggleEvent::where('user_id', $user->id)->count());
+        $this->assertSame(5, StruggleEvent::where('user_id', $user->id)->count());
+    }
+
+    public function test_touch_signal_events_are_stored_with_their_trigger_values(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson(self::ENDPOINT, [
+            'screen'        => 'appointments.book',
+            'event_type'    => 'dead_taps',
+            'trigger_value' => 3,
+        ])->assertStatus(201);
+
+        $this->actingAs($user)->postJson(self::ENDPOINT, [
+            'screen'        => 'medications.timeslot',
+            'event_type'    => 'rapid_taps',
+            'trigger_value' => 4,
+        ])->assertStatus(201);
+
+        $this->assertDatabaseHas('struggle_events', [
+            'user_id'       => $user->id,
+            'screen'        => 'appointments.book',
+            'event_type'    => 'dead_taps',
+            'trigger_value' => 3,
+        ]);
+        $this->assertDatabaseHas('struggle_events', [
+            'user_id'       => $user->id,
+            'screen'        => 'medications.timeslot',
+            'event_type'    => 'rapid_taps',
+            'trigger_value' => 4,
+        ]);
     }
 
     // ── Invalid POST — missing / bad event_type ──────────────────

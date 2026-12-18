@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StruggleEventController;
+use App\Http\Controllers\StudySessionController;
+use App\Http\Controllers\TaskEventController;
 use Illuminate\Support\Facades\Route;
 
 // ── Struggle Detection API ───────────────────────────────────
@@ -11,6 +13,16 @@ use Illuminate\Support\Facades\Route;
 Route::post('/api/struggle-events', [StruggleEventController::class, 'store'])
     ->middleware('web')
     ->name('api.struggle-events.store');
+
+Route::post('/api/task-events', [TaskEventController::class, 'store'])
+    ->middleware('web')
+    ->name('api.task-events.store');
+
+// ── Study session controls (researcher only, not linked in the UI) ──
+Route::middleware('auth')->prefix('study')->name('study.')->group(function () {
+    Route::get('/session', [StudySessionController::class, 'set'])->name('set');
+    Route::get('/status', [StudySessionController::class, 'status'])->name('status');
+});
 
 
 // ── Public ───────────────────────────────────────────────────

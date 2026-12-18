@@ -26,7 +26,7 @@ class RegisteredUserController extends Controller
 
     /**
      * Handle an incoming registration request.
-     * Always creates a Support Person account.
+     * Creates a standard user account and sends it to the user dashboard.
      *
      * @throws ValidationException
      */
@@ -42,13 +42,13 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'support',
+            'role' => 'user',
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('support.select-user', absolute: false));
+        return redirect(route('user.dashboard', absolute: false));
     }
 }

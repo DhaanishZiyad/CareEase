@@ -20,7 +20,7 @@ class DemoSeeder extends Seeder
         $user = User::create([
             'name' => 'Ahmed Ibrahim',
             'email' => 'user@careease.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make(env('DEMO_PASSWORD', 'password')),
             'role' => 'user',
             'email_verified_at' => now(),
         ]);
@@ -28,7 +28,7 @@ class DemoSeeder extends Seeder
         $support = User::create([
             'name' => 'Sara Ahmed',
             'email' => 'support@careease.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make(env('DEMO_PASSWORD', 'password')),
             'role' => 'support',
             'email_verified_at' => now(),
         ]);
